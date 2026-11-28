@@ -4,164 +4,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BLACK UPGRADER // RUSSIA</title>
+<title>BLACK RUSSIA // UPGRADER</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   :root{
-    --bg:#0a0a0a; --panel:#111; --panel2:#161616; --line:#252525;
-    --white:#e8e8e8; --gray:#777; --dark:#555;
-    --red:#c8102e; --red-glow:rgba(200,16,46,.35);
-    --green:#4caf50; --gold:#f1c40f;
-    --font:'Arial Black','Impact',sans-serif;
+    --bg: #0f0f13; 
+    --panel: #18181f; 
+    --line: #2a2a35;
+    --white: #ffffff; 
+    --gray: #8e8e9f; 
+    --red: #e21a3d; 
+    --red-glow: rgba(226,26,61,.4);
+    --green: #2ecc71; 
+    --gold: #f1c40f;
+    --font: 'Montserrat', 'Arial', sans-serif;
   }
   body{
-    font-family:'Courier New',monospace; background:var(--bg); color:var(--white);
-    min-height:100vh; padding:24px 16px; display:flex; flex-direction:column; align-items:center;
-    background-image:
-      repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,.015) 2px, rgba(255,255,255,.015) 4px),
-      radial-gradient(circle at 50% 0%, rgba(200,16,46,.06), transparent 60%);
-  }
-  body::before{
-    content:""; position:fixed; inset:0;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");
-    pointer-events:none; z-index:1; mix-blend-mode:overlay;
+    font-family: var(--font); background-color: var(--bg); color: var(--white);
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    background-image: 
+      radial-gradient(circle at 50% 0%, #1e1e26 0%, #0f0f13 70%),
+      linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+    background-size: 100% 100%, 30px 30px, 30px 30px;
+    padding: 20px 10px;
   }
   
-  .wrap{max-width:900px; width:100%; margin:0 auto; position:relative; z-index:2}
+  .wrap{max-width: 800px; width: 100%; margin: 0 auto; position: relative;}
   
-  /* Шапка: профиль и баланс */
+  /* Шапка */
   .header{
-    display:flex; justify-content:space-between; align-items:center;
-    background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--red);
-    padding:16px 20px; margin-bottom:24px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 20px; margin-bottom: 24px; box-shadow: 0 4px 15px rgba(0,0,0,.5);
   }
-  .profile{display:flex; align-items:center; gap:12px}
+  .profile{display: flex; align-items: center; gap: 12px}
   .avatar{
-    width:48px; height:48px; border-radius:50%; background:#242f3d;
-    border:2px solid var(--red); display:flex; justify-content:center; align-items:center;
-    font-size:24px; box-shadow:0 0 10px var(--red-glow);
+    width: 44px; height: 44px; border-radius: 50%; background: #2a2a35;
+    border: 2px solid var(--red); display: flex; justify-content: center; align-items: center;
+    font-size: 20px;
   }
-  .nickname{font-family:var(--font); font-size:18px; letter-spacing:1px}
-  .nickname span{color:var(--gray); font-size:12px; display:block; font-family:'Courier New',monospace; font-weight:normal; margin-top: 2px;}
+  .nickname{font-weight: bold; font-size: 16px}
+  .nickname span{color: var(--gray); font-size: 11px; display: block; font-weight: normal; margin-top: 2px}
   
-  .wallet{text-align:right}
-  .wallet-label{font-size:10px; letter-spacing:2px; color:var(--gray); text-transform:uppercase}
-  .wallet-val{font-family:var(--font); font-size:22px; color:var(--gold); margin-bottom:4px}
+  .wallet{text-align: right; display: flex; align-items: center; gap: 15px;}
+  .balance-val{font-weight: bold; font-size: 18px; color: var(--gold)}
   .btn-deposit{
-    background:transparent; border:1px solid var(--gold); color:var(--gold);
-    padding:6px 12px; font-family:'Courier New',monospace; font-size:11px; font-weight:bold;
-    text-transform:uppercase; cursor:pointer; transition:all .2s;
+    background: var(--red); color: #fff; border: none; border-radius: 6px;
+    padding: 8px 16px; font-weight: bold; font-size: 13px; cursor: pointer;
+    box-shadow: 0 4px 10px var(--red-glow); transition: all .2s;
   }
-  .btn-deposit:hover{background:var(--gold); color:#000; box-shadow:0 0 12px rgba(241,196,15,.4)}
-  
-  /* Главная панель апгрейдера */
-  .upgrader-panel{
-    background:linear-gradient(145deg,var(--panel2),#0d0d0d);
-    border:1px solid var(--line); padding:40px 20px; text-align:center;
-    display:flex; flex-direction:column; align-items:center; position:relative;
-  }
-  .upgrader-panel::after{
-    content:""; position:absolute; top:0; right:0; width:60px; height:60px;
-    background:linear-gradient(135deg,transparent 50%,var(--red) 50%,var(--red) 52%,transparent 52%);
-    opacity:.5;
-  }
-  
-  /* Кружок апгрейдера */
-  .upgrade-circle{
-    width:220px; height:220px; border-radius:50%; background:#080808;
-    border:4px solid var(--line); display:flex; justify-content:center; align-items:center;
-    margin-bottom:24px; position:relative;
-    box-shadow:inset 0 0 40px rgba(0,0,0,.8), 0 0 20px rgba(0,0,0,.5);
-    transition:all .3s;
-  }
-  .upgrade-circle.active{
-    border-color:var(--red); box-shadow:inset 0 0 40px rgba(200,16,46,.2), 0 0 30px var(--red-glow);
-    animation:pulse 1.5s infinite;
-  }
-  @keyframes pulse{0%,100%{box-shadow:inset 0 0 40px rgba(200,16,46,.2), 0 0 20px var(--red-glow);}50%{box-shadow:inset 0 0 40px rgba(200,16,46,.4), 0 0 40px var(--red-glow);}}
-  
-  .item-icon{font-size:64px; filter:drop-shadow(0 0 10px rgba(255,255,255,.2))}
-  
-  .controls{display:flex; flex-direction:column; align-items:center; gap:16px; width:100%; max-width:400px}
-  
-  .select-item{
-    width:100%; background:#080808; border:1px solid var(--line); color:var(--white);
-    padding:12px; font-family:'Courier New',monospace; font-size:14px; cursor:pointer;
-  }
-  .select-item:focus{outline:none; border-color:var(--red)}
-  
-  .btn-upgrade{
-    width:100%; padding:16px; background:var(--red); color:#fff; border:none;
-    font-family:var(--font); font-size:20px; letter-spacing:2px; text-transform:uppercase;
-    cursor:pointer; transition:all .2s; clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
-    box-shadow:0 4px 15px rgba(200,16,46,.4);
-  }
-  .btn-upgrade:hover:not(:disabled){transform:translateY(-2px); box-shadow:0 6px 20px rgba(200,16,46,.6)}
-  .btn-upgrade:active:not(:disabled){transform:translateY(0)}
-  .btn-upgrade:disabled{opacity:.5; cursor:not-allowed; background:var(--dark); box-shadow:none}
+  .btn-deposit:hover{transform: translateY(-2px); box-shadow: 0 6px 15px var(--red-glow)}
+  .btn-logout{background: transparent; border: none; color: var(--gray); font-size: 11px; cursor: pointer; text-decoration: underline; margin-left: 10px;}
 
-  /* Результат и шансы */
-  .result-area{margin-top:24px; padding:20px; border:1px solid var(--line); background:#080808; min-height:80px; width:100%; max-width:400px; text-align:center}
-  .result-label{font-size:11px; letter-spacing:2px; color:var(--gray); text-transform:uppercase; margin-bottom:8px}
-  .result-val{font-family:var(--font); font-size:24px; color:var(--white); transition:color .3s}
-  .result-val.win{color:var(--green); text-shadow:0 0 16px rgba(76,175,80,.4)}
-  .result-val.fail{color:var(--red); text-shadow:0 0 16px var(--red-glow)}
-
-  /* Модалка пополнения */
-  .modal-overlay{
-    position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:100;
-    display:flex; justify-content:center; align-items:center; opacity:0; pointer-events:none; transition:opacity .3s;
-  }
-  .modal-overlay.show{opacity:1; pointer-events:auto}
-  .modal{
-    background:var(--panel); border:2px solid var(--red); padding:32px 24px; border-radius:8px;
-    text-align:center; width:90%; max-width:340px; box-shadow:0 0 40px var(--red-glow);
-    transform:scale(.9); transition:transform .3s;
-  }
-  .modal-overlay.show .modal{transform:scale(1)}
-  .modal h3{margin-bottom:16px; font-family:var(--font); font-size:18px; letter-spacing:1px}
-  .modal input{
-    width:100%; padding:12px; margin-bottom:16px; border:none; border-radius:4px;
-    background:#080808; color:var(--white); font-family:'Courier New',monospace; font-size:16px; text-align:center;
-  }
-  .modal input:focus{outline:1px solid var(--red)}
-  .modal-btns{display:flex; gap:10px}
-  .modal-btns button{
-    flex:1; padding:12px; border:none; border-radius:4px; font-family:var(--font); font-size:14px;
-    text-transform:uppercase; cursor:pointer; transition:background .2s;
-  }
-  .btn-cancel{background:var(--line); color:var(--white)}
-  .btn-cancel:hover{background:#333}
-  .btn-confirm{background:var(--gold); color:#000}
-  .btn-confirm:hover{background:#f39c12}
-  .btn-logout{background:transparent; border:none; color:var(--gray); font-size:11px; cursor:pointer; margin-top:4px; text-decoration:underline;}
-
-  /* --- ЭКРАНЫ ВХОДА / РЕГИСТРАЦИИ --- */
+  /* Экран входа */
   .auth-screen {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     width: 100%; max-width: 400px; margin: 50px auto; background: var(--panel);
     border: 1px solid var(--line); border-top: 3px solid var(--red); padding: 32px 24px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.6); position: relative; z-index: 2;
+    box-shadow: 0 10px 30px rgba(0,0,0,.6); border-radius: 12px; position: relative; z-index: 2;
   }
-  .auth-title { font-family: var(--font); font-size: 24px; color: var(--white); margin-bottom: 24px; letter-spacing: 1px; text-transform: uppercase; text-align: center; }
+  .auth-title { font-size: 22px; font-weight: 900; margin-bottom: 24px; text-align: center; text-transform: uppercase; }
   .auth-title span { color: var(--red); }
   .auth-input {
-    width: 100%; padding: 14px; margin-bottom: 12px; background: #080808;
-    border: 1px solid var(--line); color: var(--white); font-family: 'Courier New', monospace; font-size: 15px;
+    width: 100%; padding: 14px; margin-bottom: 12px; background: #0f0f13;
+    border: 1px solid var(--line); color: var(--white); font-size: 15px; border-radius: 6px; outline: none; transition: border .2s;
   }
-  .auth-input:focus { outline: none; border-color: var(--red); }
+  .auth-input:focus { border-color: var(--red); }
   .auth-btn {
-    width: 100%; padding: 14px; background: var(--red); color: #fff; border: none;
-    font-family: var(--font); font-size: 16px; letter-spacing: 1px; text-transform: uppercase;
-    cursor: pointer; margin-bottom: 16px; transition: background .2s;
+    width: 100%; padding: 14px; background: var(--red); color: #fff; border: none; border-radius: 6px;
+    font-weight: bold; font-size: 16px; cursor: pointer; margin-bottom: 16px; box-shadow: 0 4px 15px var(--red-glow);
   }
-  .auth-btn:hover { background: #a00d24; }
   .auth-switch { font-size: 12px; color: var(--gray); cursor: pointer; text-decoration: underline; }
-  .auth-switch:hover { color: var(--white); }
-  .auth-error { color: var(--red); font-size: 12px; margin-bottom: 12px; min-height: 18px; text-align: center; }
-  .hidden { display: none !important; }
+  .auth-error { color: var(--red); font-size: 12px; margin-bottom: 12px; min-height: 18px; text-align: center; font-weight: bold; }
 
-  footer{margin-top:40px; text-align:center; font-size:10px; letter-spacing:4px; color:#333; text-transform:uppercase; z-index:2;}
+  /* Игровая панель (Рулетка) */
+  .game-panel{
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 30px; display: flex; flex-direction: column; align-items: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5); position: relative; overflow: hidden;
+  }
+  
+  /* Лента рулетки */
+  .roulette-container {
+    width: 100%; height: 100px; background: #0a0a0e; border-radius: 8px;
+    border: 1px solid var(--line); position: relative; overflow: hidden; margin-bottom: 30px;
+    box-shadow: inset 0 0 20px rgba(0,0,0,.8);
+  }
+  /* Красная линия по центру */
+  .roulette-marker {
+    position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--red);
+    transform: translateX(-50%); z-index: 10; box-shadow: 0 0 10px var(--red);
+  }
+  /* Градиенты по краям */
+  .roulette-container::before, .roulette-container::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 50px; z-index: 5; pointer-events: none;
+  }
+  .roulette-container::before { left: 0; background: linear-gradient(90deg, #0a0a0e, transparent); }
+  .roulette-container::after { right: 0; background: linear-gradient(-90deg, #0a0a0e, transparent); }
+
+  .roulette-track {
+    display: flex; height: 100%; align-items: center; position: absolute; left: 50%;
+    transition: transform 4s cubic-bezier(0.15, 0.9, 0.2, 1); /* Долгая остановка */
+  }
+  .r-item {
+    width: 80px; height: 80px; margin: 0 5px; background: #18181f; border-radius: 8px;
+    border: 1px solid var(--line); display: flex; justify-content: center; align-items: center;
+    flex-shrink: 0; position: relative; overflow: hidden;
+  }
+  .r-item img { width: 50px; height: 50px; object-fit: contain; filter: drop-shadow(0 0 5px rgba(255,255,255,.2)); }
+  .r-item.win { border-color: var(--red); box-shadow: inset 0 0 15px var(--red-glow); }
+
+  /* Выбор предмета */
+  .controls{ width: 100%; display: flex; gap: 10px; margin-bottom: 20px;}
+  .select-item{
+    flex: 1; background: #0f0f13; border: 1px solid var(--line); color: var(--white);
+    padding: 14px; font-size: 14px; border-radius: 8px; outline: none; cursor: pointer;
+  }
+  .select-item:focus{ border-color: var(--red); }
+  
+  .btn-upgrade{
+    width: 100%; padding: 18px; background: linear-gradient(90deg, #b3122c, var(--red)); color: #fff; border: none;
+    font-weight: 900; font-size: 20px; letter-spacing: 1px; border-radius: 8px;
+    cursor: pointer; transition: all .2s; box-shadow: 0 4px 20px var(--red-glow); text-transform: uppercase;
+  }
+  .btn-upgrade:hover:not(:disabled){ transform: translateY(-2px); box-shadow: 0 8px 25px var(--red-glow); }
+  .btn-upgrade:disabled{ opacity: .5; cursor: not-allowed; filter: grayscale(1); box-shadow: none; }
+
+  /* Модалка */
+  .modal-overlay{ position: fixed; inset: 0; background: rgba(0,0,0,.8); backdrop-filter: blur(5px); z-index: 100; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .modal-overlay.show{ opacity: 1; pointer-events: auto; }
+  .modal{ background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 30px; text-align: center; width: 90%; max-width: 340px; box-shadow: 0 10px 40px rgba(0,0,0,.8); }
+  .modal h3{ margin-bottom: 20px; font-size: 18px; }
+  .modal input{ width: 100%; padding: 14px; margin-bottom: 20px; background: #0f0f13; border: 1px solid var(--line); color: #fff; border-radius: 6px; font-size: 16px; text-align: center; outline: none; }
+  .modal-btns{ display: flex; gap: 10px; }
+  .modal-btns button{ flex: 1; padding: 14px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+  .btn-cancel{ background: var(--line); color: #fff; }
+  .btn-confirm{ background: var(--gold); color: #000; }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
@@ -187,30 +167,36 @@
   <div class="auth-switch" onclick="switchAuth('login')">Уже есть аккаунт? Войти</div>
 </div>
 
-<!-- ЭКРАН 3: Сама игра (Апгрейдер) -->
+<!-- ЭКРАН 3: Игра -->
 <div id="gameScreen" class="hidden" style="width:100%; display:flex; flex-direction:column; align-items:center;">
   <div class="wrap">
+    <!-- Шапка -->
     <div class="header">
       <div class="profile">
         <div class="avatar">👤</div>
         <div class="nickname">
           <span id="uiNick">Player_01</span>
-          <span id="uiId" style="color:var(--red); font-weight:bold; font-family:var(--font); font-size:12px; margin-top:4px;">ID: XX0000001</span>
+          <span id="uiId" style="color:var(--red); font-weight:bold;">ID: XX0000001</span>
         </div>
       </div>
       <div class="wallet">
-        <div class="wallet-label">Баланс</div>
-        <div class="wallet-val" id="balance">0 ₽</div>
-        <button class="btn-deposit" onclick="openModal()">+ Пополнить</button>
-        <br>
-        <button class="btn-logout" onclick="doLogout()">Выйти из аккаунта</button>
+        <div class="balance-val" id="balance">0 ₽</div>
+        <button class="btn-deposit" onclick="openModal()">Пополнить</button>
+        <button class="btn-logout" onclick="doLogout()">Выйти</button>
       </div>
     </div>
 
-    <div class="upgrader-panel">
-      <div class="upgrade-circle" id="circle">
-        <div class="item-icon" id="itemIcon">💎</div>
+    <!-- Игровая панель -->
+    <div class="game-panel">
+      
+      <!-- Рулетка -->
+      <div class="roulette-container">
+        <div class="roulette-marker"></div>
+        <div class="roulette-track" id="rouletteTrack">
+          <!-- Сюда JS будет вставлять картинки -->
+        </div>
       </div>
+
       <div class="controls">
         <select class="select-item" id="itemSelect">
           <option value="1">1 000 000 Виртов (Шанс: 70%)</option>
@@ -218,18 +204,16 @@
           <option value="3">10 000 000 Виртов (Шанс: 30%)</option>
           <option value="4">50 000 000 Виртов (Шанс: 10%)</option>
         </select>
-        <button class="btn-upgrade" id="btnUpgrade" onclick="runUpgrade()">Апгрейд</button>
       </div>
-      <div class="result-area">
-        <div class="result-label">Результат</div>
-        <div class="result-val" id="resultText">Выберите предмет</div>
-      </div>
+
+      <button class="btn-upgrade" id="btnUpgrade" onclick="runUpgrade()">Апгрейд</button>
+      
+      <div id="resultText" style="margin-top: 20px; font-weight: bold; font-size: 16px; text-align: center; min-height: 24px;"></div>
     </div>
-    <footer>© BLACK RUSSIA · UPGRADER</footer>
   </div>
 </div>
 
-<!-- Модальное окно пополнения -->
+<!-- Модалка пополнения -->
 <div class="modal-overlay" id="depositModal">
   <div class="modal">
     <h3>Пополнение баланса</h3>
@@ -242,14 +226,14 @@
 </div>
 
 <script>
-  // --- БАЗА ДАННЫХ В БРАУЗЕРЕ (localStorage) ---
+  // --- БАЗА ДАННЫХ ---
   const DB = {
-    getUsers: () => JSON.parse(localStorage.getItem('br_users') || '[]'),
-    saveUsers: (users) => localStorage.setItem('br_users', JSON.stringify(users)),
-    getLastId: () => parseInt(localStorage.getItem('br_last_id') || '0'),
-    setLastId: (id) => localStorage.setItem('br_last_id', id),
+    getUsers: () => JSON.parse(localStorage.getItem('br_users_v2') || '[]'),
+    saveUsers: (users) => localStorage.setItem('br_users_v2', JSON.stringify(users)),
+    getLastId: () => parseInt(localStorage.getItem('br_last_id_v2') || '0'),
+    setLastId: (id) => localStorage.setItem('br_last_id_v2', id),
     getCurrentUser: () => {
-      const email = localStorage.getItem('br_current_user');
+      const email = localStorage.getItem('br_current_user_v2');
       if (!email) return null;
       return DB.getUsers().find(u => u.email === email);
     },
@@ -261,24 +245,27 @@
     }
   };
 
-  let currentUser = null;
+  // SVG-картинки для предметов (деньги, слитки, кейсы)
+  const TEX = {
+    money: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%232ecc71"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>`,
+    gold: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23f1c40f"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>`,
+    case: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23e21a3d"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>`,
+    diamond: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2300ffff"><path d="M12 2L2 9l10 13 10-13L12 2zm0 2.5L19.5 9 12 19 4.5 9 12 4.5zM12 16l-4-6h8l-4 6z"/></svg>`
+  };
 
-  // --- ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ ---
+  let currentUser = null;
+  let balance = 0;
+
   function showScreen(id) {
-    document.getElementById('loginScreen').classList.add('hidden');
-    document.getElementById('regScreen').classList.add('hidden');
-    document.getElementById('gameScreen').classList.add('hidden');
+    ['loginScreen', 'regScreen', 'gameScreen'].forEach(s => document.getElementById(s).classList.add('hidden'));
     document.getElementById(id).classList.remove('hidden');
   }
-
   function switchAuth(screen) {
     document.getElementById('loginError').textContent = '';
     document.getElementById('regError').textContent = '';
-    if (screen === 'reg') showScreen('regScreen');
-    else showScreen('loginScreen');
+    showScreen(screen === 'reg' ? 'regScreen' : 'loginScreen');
   }
 
-  // --- РЕГИСТРАЦИЯ ---
   function doRegister() {
     const nick = document.getElementById('regNick').value.trim();
     const email = document.getElementById('regEmail').value.trim().toLowerCase();
@@ -292,39 +279,29 @@
     if (users.find(u => u.email === email)) { err.textContent = 'Эта почта уже занята!'; return; }
 
     let lastId = DB.getLastId();
-    if (lastId >= 5000000) { err.textContent = 'Достигнут лимит регистраций (5 000 000)!'; return; }
+    if (lastId >= 5000000) { err.textContent = 'Достигнут лимит регистраций!'; return; }
     
     lastId++;
     DB.setLastId(lastId);
-    const formattedId = 'XX' + String(lastId).padStart(7, '0'); // XX0000001
+    const formattedId = 'XX' + String(lastId).padStart(7, '0');
 
-    const newUser = {
-      id: formattedId,
-      nick: nick,
-      email: email,
-      pass: pass,
-      balance: 10000000 // Стартовый баланс 10 млн
-    };
-
+    const newUser = { id: formattedId, nick: nick, email: email, pass: pass, balance: 50000000 };
     users.push(newUser);
     DB.saveUsers(users);
-    localStorage.setItem('br_current_user', email);
-    
+    localStorage.setItem('br_current_user_v2', email);
     enterGame(newUser);
   }
 
-  // --- ВХОД ---
   function doLogin() {
     const email = document.getElementById('loginEmail').value.trim().toLowerCase();
     const pass = document.getElementById('loginPass').value;
     const err = document.getElementById('loginError');
 
     if (!email || !pass) { err.textContent = 'Заполните все поля!'; return; }
-
     const user = DB.getUsers().find(u => u.email === email && u.pass === pass);
     if (!user) { err.textContent = 'Неверная почта или пароль!'; return; }
 
-    localStorage.setItem('br_current_user', email);
+    localStorage.setItem('br_current_user_v2', email);
     enterGame(user);
   }
 
@@ -333,46 +310,55 @@
     document.getElementById('uiNick').textContent = user.nick;
     document.getElementById('uiId').textContent = 'ID: ' + user.id;
     balance = user.balance;
-    
     showScreen('gameScreen');
     updateUI();
     
-    // Сброс полей
     document.getElementById('loginEmail').value = '';
     document.getElementById('loginPass').value = '';
     document.getElementById('regNick').value = '';
     document.getElementById('regEmail').value = '';
     document.getElementById('regPass').value = '';
+    
+    initRoulette();
   }
 
   function doLogout() {
-    localStorage.removeItem('br_current_user');
+    localStorage.removeItem('br_current_user_v2');
     currentUser = null;
     showScreen('loginScreen');
   }
 
-  // --- ИГРОВАЯ ЛОГИКА (АПГРЕЙДЕР) ---
-  let balance = 0;
+  // --- ЛОГИКА АПГРЕЙДА ---
   const balanceEl = document.getElementById('balance');
-  const circle = document.getElementById('circle');
-  const itemIcon = document.getElementById('itemIcon');
-  const itemSelect = document.getElementById('itemSelect');
-  const resultText = document.getElementById('resultText');
   const btnUpgrade = document.getElementById('btnUpgrade');
+  const track = document.getElementById('rouletteTrack');
+  const resultText = document.getElementById('resultText');
 
   const ITEMS = {
-    1: {cost: 1000000, chance: 70, icon: '💎'},
-    2: {cost: 5000000, chance: 50, icon: '💍'},
-    3: {cost: 10000000, chance: 30, icon: '👑'},
-    4: {cost: 50000000, chance: 10, icon: '🏆'}
+    1: {cost: 1000000, chance: 70, img: TEX.money},
+    2: {cost: 5000000, chance: 50, img: TEX.gold},
+    3: {cost: 10000000, chance: 30, img: TEX.case},
+    4: {cost: 50000000, chance: 10, img: TEX.diamond}
   };
-
   const fmt = n => n.toLocaleString('ru-RU');
+
+  // Отрисовка начальной ленты (просто визуал)
+  function initRoulette() {
+    track.style.transform = 'translateX(0px)';
+    track.innerHTML = '';
+    for(let i=0; i<20; i++) {
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'r-item';
+      const img = document.createElement('img');
+      img.src = TEX.case; 
+      itemDiv.appendChild(img);
+      track.appendChild(itemDiv);
+    }
+  }
 
   function updateUI() {
     balanceEl.textContent = fmt(balance) + ' ₽';
-    
-    const currentCost = ITEMS[itemSelect.value].cost;
+    const currentCost = ITEMS[document.getElementById('itemSelect').value].cost;
     if (balance < currentCost) {
       btnUpgrade.disabled = true;
       btnUpgrade.textContent = 'Недостаточно средств';
@@ -380,54 +366,77 @@
       btnUpgrade.disabled = false;
       btnUpgrade.textContent = 'Апгрейд';
     }
-
-    // Сохраняем баланс в БД каждый раз, когда он меняется
     if (currentUser) {
       currentUser.balance = balance;
       DB.saveUser(currentUser);
     }
   }
 
-  itemSelect.addEventListener('change', () => {
-    itemIcon.textContent = ITEMS[itemSelect.value].icon;
-    circle.classList.add('active');
-    resultText.textContent = 'Готов к апгрейду';
-    resultText.className = 'result-val';
-    updateUI();
-  });
-
+  // Сама анимация и результат
   function runUpgrade() {
-    const item = ITEMS[itemSelect.value];
+    const itemKey = document.getElementById('itemSelect').value;
+    const item = ITEMS[itemKey];
     
     balance -= item.cost;
     updateUI();
+    btnUpgrade.disabled = true;
+    resultText.textContent = 'Крутим...';
+    resultText.style.color = 'var(--white)';
 
-    circle.classList.remove('active');
-    resultText.textContent = 'Обработка...';
-    resultText.className = 'result-val';
+    const success = Math.random() * 100 < item.chance;
     
-    setTimeout(() => {
-      const success = Math.random() * 100 < item.chance;
+    // Формируем ленту для анимации (20 элементов)
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(0px)';
+    track.innerHTML = '';
+    
+    const winningIndex = 15; // на каком элементе остановится
+    for(let i=0; i<20; i++) {
+      const div = document.createElement('div');
+      div.className = 'r-item';
+      const img = document.createElement('img');
       
+      // На выигрышном индексе ставим нужный предмет (если успех - предмет, если провал - сгоревший)
+      if (i === winningIndex) {
+        img.src = success ? item.img : TEX.money; // при провале показываем просто деньги
+        div.classList.add('win');
+      } else {
+        // Рандомные предметы для фона ленты
+        const keys = Object.keys(TEX);
+        img.src = TEX[keys[Math.floor(Math.random() * keys.length)]];
+      }
+      div.appendChild(img);
+      track.appendChild(div);
+    }
+
+    // Запускаем анимацию прокрутки
+    setTimeout(() => {
+      // Сдвигаем так, чтобы 15-й элемент оказался ровно по центру (красная линия)
+      // Каждый элемент 80px шириной + 10px отступы (margin) = 90px
+      const itemWidth = 90; 
+      const centerOffset = track.parentElement.offsetWidth / 2;
+      const itemPosition = (winningIndex * itemWidth) + (itemWidth / 2);
+      const translateX = centerOffset - itemPosition;
+      
+      track.style.transition = 'transform 4s cubic-bezier(0.15, 0.9, 0.2, 1)';
+      track.style.transform = `translateX(${translateX}px)`;
+    }, 50);
+
+    // Ждем окончания анимации (4 секунды) и выдаем результат
+    setTimeout(() => {
       if (success) {
         const winAmount = item.cost * 2;
         balance += winAmount;
-        resultText.textContent = `УСПЕХ! +${fmt(winAmount)} ₽`;
-        resultText.className = 'result-val win';
-        itemIcon.style.transform = 'scale(1.2) rotate(10deg)';
-        setTimeout(() => itemIcon.style.transform = 'none', 300);
+        resultText.textContent = `УСПЕХ! Вы выиграли ${fmt(winAmount)} ₽`;
+        resultText.style.color = 'var(--green)';
       } else {
-        resultText.textContent = 'ПРЕДМЕТ СГОРЕЛ';
-        resultText.className = 'result-val fail';
-        itemIcon.style.opacity = '0.2';
-        setTimeout(() => itemIcon.style.opacity = '1', 500);
+        resultText.textContent = 'ПРОВАЛ. Предмет сгорел.';
+        resultText.style.color = 'var(--red)';
       }
-      
       updateUI();
-    }, 800);
+    }, 4100); // Чуть больше 4 секунд
   }
 
-  // --- ПОПОЛНЕНИЕ ---
   function openModal() { document.getElementById('depositModal').classList.add('show'); }
   function closeModal() { document.getElementById('depositModal').classList.remove('show'); }
   function doDeposit() {
@@ -437,25 +446,5 @@
       updateUI();
       closeModal();
       document.getElementById('depositAmount').value = '';
-    } else {
-      alert('Введите корректную сумму');
     }
-  }
-
-  // --- АВТОЗАПУСК ПРИ ЗАГРУЗКЕ ---
-  window.onload = () => {
-    // Иконка
-    itemIcon.textContent = ITEMS[itemSelect.value].icon;
-    circle.classList.add('active');
-
-    // Проверяем, авторизован ли уже пользователь
-    const savedUser = DB.getCurrentUser();
-    if (savedUser) {
-      enterGame(savedUser);
-    } else {
-      showScreen('loginScreen');
-    }
-  };
-</script>
-</body>
- </html>
+ 
