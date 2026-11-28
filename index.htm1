@@ -1,0 +1,295 @@
+<!-- language: HTML, file: index.html -->
+<!-- рынок имущества: тачки, бизнесы, дома. фильтры, сортировка, корзина, тёмный гранж -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLACK MARKET // RUSSIA</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0a0a0a; --panel:#111; --panel2:#161616; --line:#252525;
+    --white:#e8e8e8; --gray:#777; --dark:#555;
+    --red:#c8102e; --red-glow:rgba(200,16,46,.35);
+    --green:#4caf50;
+    --font:'Arial Black','Impact',sans-serif;
+  }
+  body{
+    font-family:'Courier New',monospace; background:var(--bg); color:var(--white);
+    min-height:100vh; padding:24px 16px;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,.015) 2px, rgba(255,255,255,.015) 4px),
+      radial-gradient(circle at 50% 0%, rgba(200,16,46,.06), transparent 60%);
+  }
+  body::before{
+    content:""; position:fixed; inset:0;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");
+    pointer-events:none; z-index:1; mix-blend-mode:overlay;
+  }
+  
+  .wrap{max-width:1200px; margin:0 auto; position:relative; z-index:2}
+  
+  header{text-align:center; margin-bottom:32px}
+  h1{
+    font-family:var(--font); font-size:clamp(26px,6vw,48px); letter-spacing:-2px;
+    text-transform:uppercase; text-shadow:0 0 20px var(--red-glow), 4px 4px 0 var(--red);
+    transform:skewX(-6deg); animation:flicker 4s infinite;
+  }
+  h1 span{color:var(--red); text-shadow:0 0 30px var(--red-glow)}
+  @keyframes flicker{0%,19%,21%,23%,80%,100%{opacity:1}20%,22%,82%{opacity:.7}}
+  .subtitle{color:var(--gray); font-size:11px; letter-spacing:6px; margin-top:8px; text-transform:uppercase}
+  .subtitle::before,.subtitle::after{content:"—"; margin:0 8px; color:var(--red)}
+  
+  /* верхняя панель: баланс + фильтры */
+  .top-bar{
+    display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px;
+    background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--red);
+    padding:16px 20px; margin-bottom:24px; align-items:center;
+  }
+  .balance-box{display:flex; flex-direction:column; gap:2px}
+  .balance-label{font-size:10px; letter-spacing:2px; color:var(--gray); text-transform:uppercase}
+  .balance-val{font-family:var(--font); font-size:22px; color:var(--green)}
+  
+  .filters{display:flex; gap:8px; flex-wrap:wrap}
+  .filter-btn{
+    background:#080808; border:1px solid var(--line); color:var(--gray);
+    padding:8px 16px; font-family:'Courier New',monospace; font-size:12px;
+    text-transform:uppercase; letter-spacing:1px; cursor:pointer; transition:all .15s;
+  }
+  .filter-btn:hover{border-color:var(--red); color:var(--white)}
+  .filter-btn.active{background:var(--red); border-color:var(--red); color:#fff; box-shadow:0 0 12px var(--red-glow)}
+  
+  .sort-select{
+    background:#080808; border:1px solid var(--line); color:var(--white);
+    padding:8px 12px; font-family:'Courier New',monospace; font-size:12px; cursor:pointer;
+  }
+  .sort-select:focus{outline:none; border-color:var(--red)}
+  
+  /* сетка карточек */
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:16px;
+  }
+  
+  .card{
+    background:linear-gradient(145deg,var(--panel2),#0d0d0d);
+    border:1px solid var(--line); position:relative; overflow:hidden;
+    transition:transform .15s, border-color .15s, box-shadow .15s;
+    display:flex; flex-direction:column;
+  }
+  .card:hover{transform:translateY(-3px); border-color:var(--red); box-shadow:0 8px 24px rgba(0,0,0,.6)}
+  .card::after{
+    content:""; position:absolute; top:0; right:0; width:50px; height:50px;
+    background:linear-gradient(135deg,transparent 50%,var(--red) 50%,var(--red) 52%,transparent 52%);
+    opacity:.4; transition:opacity .2s;
+  }
+  .card:hover::after{opacity:.9}
+  
+  .card-img{
+    height:140px; background:#080808; display:flex; align-items:center; justify-content:center;
+    font-size:56px; border-bottom:1px solid var(--line); position:relative;
+  }
+  .card-cat-badge{
+    position:absolute; top:8px; left:8px; font-size:9px; letter-spacing:1px;
+    background:var(--red); color:#fff; padding:2px 8px; text-transform:uppercase;
+  }
+  
+  .card-body{padding:16px; display:flex; flex-direction:column; flex:1}
+  .card-title{font-family:var(--font); font-size:15px; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px}
+  .card-sub{font-size:11px; color:var(--gray); margin-bottom:12px; line-height:1.4; min-height:30px}
+  
+  .card-price{
+    font-family:var(--font); font-size:20px; color:var(--red); margin-top:auto; margin-bottom:12px;
+  }
+  .card-price small{font-size:11px; color:var(--gray); font-family:'Courier New',monospace}
+  
+  .card-btn{
+    width:100%; padding:12px; cursor:pointer;
+    font-family:var(--font); font-size:13px; letter-spacing:2px; text-transform:uppercase;
+    background:transparent; color:var(--white); border:1px solid var(--red);
+    transition:all .15s;
+  }
+  .card-btn:hover{background:var(--red); box-shadow:0 0 16px var(--red-glow)}
+  .card-btn:disabled{opacity:.3; cursor:not-allowed; border-color:var(--line); color:var(--gray)}
+  .card-btn:disabled:hover{background:transparent; box-shadow:none}
+  
+  .empty-msg{
+    text-align:center; padding:60px 20px; color:var(--gray);
+    grid-column:1/-1; font-size:14px;
+  }
+  
+  /* всплывашка покупки */
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(100px);
+    background:var(--red); color:#fff; padding:16px 24px; font-family:var(--font);
+    font-size:13px; letter-spacing:1px; text-transform:uppercase; z-index:100;
+    box-shadow:0 8px 32px rgba(200,16,46,.5); transition:transform .3s; opacity:0;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0); opacity:1}
+  
+  footer{margin-top:40px; text-align:center; font-size:10px; letter-spacing:4px; color:#333; text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>BLACK <span>MARKET</span></h1>
+  <div class="subtitle">Russia Property Exchange</div>
+</header>
+
+<!-- верхняя панель -->
+<div class="top-bar">
+  <div class="balance-box">
+    <span class="balance-label">Мой баланс</span>
+    <span class="balance-val" id="balance">15 000 000 ₽</span>
+  </div>
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-cat="all">Все</button>
+    <button class="filter-btn" data-cat="car">Тачки</button>
+    <button class="filter-btn" data-cat="biz">Бизнесы</button>
+    <button class="filter-btn" data-cat="house">Дома</button>
+  </div>
+  <select class="sort-select" id="sort">
+    <option value="default">Сортировка: по умолчанию</option>
+    <option value="asc">Цена: по возрастанию</option>
+    <option value="desc">Цена: по убыванию</option>
+  </select>
+</div>
+
+<!-- сетка товаров -->
+<div class="grid" id="grid"></div>
+
+<footer>© BLACK RUSSIA · MARKET SIMULATOR</footer>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// === КАТАЛОГ ИМУЩЕСТВА ===
+// категории: car (тачки), biz (бизнесы), house (дома)
+const ITEMS = [
+  {id:1, cat:'car', name:'Lada Priora', sub:'Седан • 2008 • 1.6 MT', price:350000, icon:'🚗'},
+  {id:2, cat:'car', name:'BMW M5 F90', sub:'Седан • 2020 • 4.4 AT', price:12500000, icon:'🏎️'},
+  {id:3, cat:'car', name:'Mercedes G63', sub:'Внедорожник • 2022 • 4.0 AT', price:22000000, icon:'🚙'},
+  {id:4, cat:'car', name:'Toyota Camry', sub:'Седан • 2021 • 2.5 AT', price:3400000, icon:'🚘'},
+  {id:5, cat:'car', name:'Nissan GTR R35', sub:'Купе • 2016 • 3.8 AT', price:8900000, icon:'🏎️'},
+  {id:6, cat:'car', name:'Audi RS6', sub:'Универсал • 2021 • 4.0 AT', price:9800000, icon:'🚗'},
+  
+  {id:7, cat:'biz', name:'Автомойка', sub:'Уровень 1 • 4 машиноместа', price:1500000, icon:'🧼'},
+  {id:8, cat:'biz', name:'Шиномонтаж', sub:'Уровень 2 • 6 постов', price:2800000, icon:'🔧'},
+  {id:9, cat:'biz', name:'Автосалон', sub:'Уровень 3 • Шоурум', price:18000000, icon:'🏢'},
+  {id:10, cat:'biz', name:'СТО Тюнинг', sub:'Уровень 2 • 3 подъёмника', price:4500000, icon:'⚙️'},
+  {id:11, cat:'biz', name:'Заправка Лукойл', sub:'Уровень 1 • 4 колонки', price:3200000, icon:'⛽'},
+  {id:12, cat:'biz', name:'Авторынок', sub:'Уровень 4 • 50 мест', price:25000000, icon:'🏬'},
+  
+  {id:13, cat:'house', name:'Квартира-студия', sub:'1 комната • 28 м² • Новостройка', price:2200000, icon:'🏠'},
+  {id:14, cat:'house', name:'Двушка в центре', sub:'2 комнаты • 54 м² • Панелька', price:4800000, icon:'🏡'},
+  {id:15, cat:'house', name:'Пентхаус', sub:'4 комнаты • 180 м² • Элитка', price:32000000, icon:'🏙️'},
+  {id:16, cat:'house', name:'Загородный дом', sub:'5 комнат • 240 м² • Участок 12 соток', price:18000000, icon:'🏘️'},
+  {id:17, cat:'house', name:'Хрущёвка', sub:'2 комнаты • 44 м² • Убитая', price:1500000, icon:'🏚️'},
+  {id:18, cat:'house', name:'Таунхаус', sub:'3 комнаты • 120 м² • Закрытый посёлок', price:9500000, icon:'🏠'},
+];
+
+let currentCat = 'all';
+let currentSort = 'default';
+let balance = 15000000;
+let owned = []; // купленные id
+
+const grid = document.getElementById('grid');
+const balanceEl = document.getElementById('balance');
+const toast = document.getElementById('toast');
+
+// форматирование цены
+function fmt(n){ return n.toLocaleString('ru-RU') + ' ₽' }
+
+// обновить баланс на экране
+function renderBalance(){ balanceEl.textContent = fmt(balance) }
+
+// показать всплывашку
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> toast.classList.remove('show'), 2200);
+}
+
+// построить карточку
+function makeCard(item){
+  const card = document.createElement('div');
+  card.className = 'card';
+  const isOwned = owned.includes(item.id);
+  const catLabel = {car:'Тачка', biz:'Бизнес', house:'Дом'}[item.cat];
+  
+  card.innerHTML = `
+    <div class="card-img">
+      <span class="card-cat-badge">${catLabel}</span>
+      ${item.icon}
+    </div>
+    <div class="card-body">
+      <div class="card-title">${item.name}</div>
+      <div class="card-sub">${item.sub}</div>
+      <div class="card-price">${fmt(item.price)}<br><small>${isOwned ? 'В собственности' : 'Рыночная цена'}</small></div>
+      <button class="card-btn" ${isOwned ? 'disabled' : ''} data-id="${item.id}">
+        ${isOwned ? 'Куплено' : 'Купить'}
+      </button>
+    </div>
+  `;
+  
+  if (!isOwned) {
+    card.querySelector('.card-btn').addEventListener('click', ()=> buy(item));
+  }
+  return card;
+}
+
+// покупка
+function buy(item){
+  if (balance < item.price) {
+    showToast('Недостаточно средств!');
+    return;
+  }
+  balance -= item.price;
+  owned.push(item.id);
+  renderBalance();
+  render();
+  showToast('Куплено: ' + item.name);
+}
+
+// фильтр + сортировка + отрисовка
+function render(){
+  let list = ITEMS.filter(i => currentCat === 'all' || i.cat === currentCat);
+  
+  if (currentSort === 'asc') list.sort((a,b)=> a.price - b.price);
+  if (currentSort === 'desc') list.sort((a,b)=> b.price - a.price);
+  
+  grid.innerHTML = '';
+  if (list.length === 0) {
+    grid.innerHTML = '<div class="empty-msg">Ничего не найдено в этой категории</div>';
+    return;
+  }
+  list.forEach(item => grid.appendChild(makeCard(item)));
+}
+
+// обработчики фильтров
+document.getElementById('filters').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentCat = btn.dataset.cat;
+  render();
+});
+
+// обработчик сортировки
+document.getElementById('sort').addEventListener('change', e => {
+  currentSort = e.target.value;
+  render();
+});
+
+// старт
+renderBalance();
+render();
+</script>
+</body>
+                                                     </html>
