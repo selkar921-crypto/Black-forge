@@ -19,24 +19,6 @@
   .title { font-size: 20px; font-weight: bold; margin-bottom: 20px; text-transform: uppercase; }
   .title span { color: #e21a3d; }
   
-  .input-group { margin-bottom: 15px; text-align: left; }
-  .input-group label { font-size: 12px; color: #888; display: block; margin-bottom: 5px; }
-  input, select {
-    width: 100%; padding: 12px; background: #0a0a0c; border: 1px solid #2a2a35;
-    color: #fff; border-radius: 6px; font-size: 15px; outline: none;
-  }
-  input:focus, select:focus { border-color: #e21a3d; }
-  
-  .btn {
-    width: 100%; padding: 14px; background: #e21a3d; color: #fff; border: none;
-    border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer;
-    margin-top: 10px; transition: 0.2s;
-  }
-  .btn:hover { background: #b3122c; }
-  .btn:disabled { background: #333; color: #777; cursor: not-allowed; }
-  
-  .link { display: inline-block; margin-top: 15px; font-size: 13px; color: #888; cursor: pointer; text-decoration: underline; }
-  
   /* Игровой экран */
   .profile { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #2a2a35; }
   .user-info { text-align: left; }
@@ -50,53 +32,30 @@
   }
   
   .result-text { font-weight: bold; font-size: 16px; margin-top: 15px; min-height: 20px; }
+  .btn {
+    width: 100%; padding: 14px; background: #e21a3d; color: #fff; border: none;
+    border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer;
+    margin-top: 10px; transition: 0.2s;
+  }
+  .btn:hover { background: #b3122c; }
+  .btn:disabled { background: #333; color: #777; cursor: not-allowed; }
+  select {
+    width: 100%; padding: 12px; background: #0a0a0c; border: 1px solid #2a2a35;
+    color: #fff; border-radius: 6px; font-size: 15px; outline: none;
+  }
   .hidden { display: none !important; }
   #loader { position: fixed; inset: 0; background: #0a0a0c; display: flex; justify-content: center; align-items: center; z-index: 999; font-size: 18px; }
 </style>
 </head>
 <body>
 
-<div id="loader">Подключение к базе данных...</div>
+<div id="loader">Синхронизация устройства...</div>
 
-<!-- ЭКРАН 1: ВХОД -->
-<div id="loginScreen" class="box hidden">
-  <div class="title">Вход в <span>BLACK RUSSIA</span></div>
-  <div class="input-group">
-    <label>Почта (Email)</label>
-    <input type="email" id="loginEmail" placeholder="example@mail.ru">
-  </div>
-  <div class="input-group">
-    <label>Пароль</label>
-    <input type="password" id="loginPass" placeholder="••••••••">
-  </div>
-  <button class="btn" onclick="doLogin()">Войти</button>
-  <div class="link" onclick="toggleAuth('reg')">Нет аккаунта? Зарегистрироваться</div>
-</div>
-
-<!-- ЭКРАН 2: РЕГИСТРАЦИЯ -->
-<div id="regScreen" class="box hidden">
-  <div class="title">Регистрация</div>
-  <div class="input-group">
-    <label>Ваш Никнейм</label>
-    <input type="text" id="regNick" placeholder="Nickname">
-  </div>
-  <div class="input-group">
-    <label>Почта (Email)</label>
-    <input type="email" id="regEmail" placeholder="example@mail.ru">
-  </div>
-  <div class="input-group">
-    <label>Пароль</label>
-    <input type="password" id="regPass" placeholder="••••••••">
-  </div>
-  <button class="btn" onclick="doRegister()">Создать аккаунт</button>
-  <div class="link" onclick="toggleAuth('login')">Уже есть аккаунт? Войти</div>
-</div>
-
-<!-- ЭКРАН 3: ИГРА -->
+<!-- ЭКРАН ИГРЫ -->
 <div id="gameScreen" class="box hidden">
   <div class="profile">
     <div class="user-info">
-      <div id="uiNick" style="font-weight:bold;">Nickname</div>
+      <div id="uiNick" style="font-weight:bold;">Игрок</div>
       <div id="uiId" class="user-id">ID: XX0000001</div>
     </div>
     <div class="balance" id="balance">0 ₽</div>
@@ -115,17 +74,14 @@
   <div class="result-text" id="resultText"></div>
   
   <div style="margin-top: 20px;">
-    <button class="btn" style="background:transparent; border:1px solid #f1c40f; color:#f1c40f; margin-bottom:10px;" onclick="doDeposit()">Пополнить баланс</button>
-    <button class="btn" style="background:#2a2a35;" onclick="doLogout()">Выйти</button>
+    <button class="btn" style="background:transparent; border:1px solid #f1c40f; color:#f1c40f;" onclick="doDeposit()">Пополнить баланс</button>
   </div>
 </div>
 
-<!-- ПОДКЛЮЧАЕМ FIREBASE -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, collection, query, where, getDocs, addDoc, updateDoc, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, setDoc, updateDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-  // ТВОИ КЛЮЧИ
   const firebaseConfig = {
     apiKey: "AIzaSyDCuBch8t_19btZirHTUCDTLXo14Z3Ptnk",
     authDomain: "black-russia-upgrader-8120e.firebaseapp.com",
@@ -148,73 +104,65 @@
     4: {cost: 50000000, chance: 10, icon: '💎'}
   };
 
-  window.toggleAuth = (screen) => {
-    document.getElementById('loginScreen').classList.add('hidden');
-    document.getElementById('regScreen').classList.add('hidden');
-    document.getElementById('gameScreen').classList.add('hidden');
-    document.getElementById(screen === 'reg' ? 'regScreen' : 'loginScreen').classList.remove('hidden');
-  };
+  // ФУНКЦИЯ ДЛЯ ВХОДА ПО УСТРОЙСТВУ
+  async function initUser() {
+    // Получаем или создаем уникальный ключ для этого браузера (устройства)
+    let deviceId = localStorage.getItem('br_device_id');
+    if (!deviceId) {
+      deviceId = 'dev_' + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+      localStorage.setItem('br_device_id', deviceId);
+    }
 
-  // РЕГИСТРАЦИЯ
-  window.doRegister = async () => {
-    const nick = document.getElementById('regNick').value.trim();
-    const email = document.getElementById('regEmail').value.trim().toLowerCase();
-    const pass = document.getElementById('regPass').value;
+    const userRef = doc(db, "users", deviceId);
+    const userSnap = await getDoc(userRef);
 
-    if(!nick || !email || !pass) { alert('Заполните все поля!'); return; }
+    if (userSnap.exists()) {
+      // Если устройство уже есть в базе — загружаем данные
+      currentUser = userSnap.data();
+      currentUser.docId = deviceId;
+    } else {
+      // Если новое устройство — создаем аккаунт и выдаем ID
+      const counterRef = doc(db, "system", "counter");
+      let newId = 1;
+      
+      try {
+        await runTransaction(db, async (transaction) => {
+          const counterDoc = await transaction.get(counterRef);
+          if (!counterDoc.exists()) {
+            transaction.set(counterRef, { lastId: 1 });
+            newId = 1;
+          } else {
+            newId = counterDoc.data().lastId + 1;
+            if(newId > 5000000) newId = 5000000; // Лимит
+            transaction.update(counterRef, { lastId: newId });
+          }
+        });
+      } catch (e) {
+        console.error("Ошибка счетчика:", e);
+      }
+
+      const formattedId = 'XX' + String(newId).padStart(7, '0');
+
+      currentUser = {
+        id: formattedId,
+        nick: 'Player_' + newId,
+        balance: 10000000 // Стартовый баланс 10 млн
+      };
+
+      await setDoc(userRef, currentUser);
+      currentUser.docId = deviceId;
+    }
+
+    balance = currentUser.balance;
     
-    // Проверка на занятую почту
-    const q = query(collection(db, "users"), where("email", "==", email));
-    const snapshot = await getDocs(q);
-    if (!snapshot.empty) { alert('Эта почта уже занята!'); return; }
-
-    // Получаем последний ID
-    const counterRef = doc(db, "system", "counter");
-    const counterSnap = await getDoc(counterRef);
-    let lastId = counterSnap.exists() ? counterSnap.data().lastId : 0;
+    // Обновляем интерфейс
+    document.getElementById('uiNick').textContent = currentUser.nick;
+    document.getElementById('uiId').textContent = 'ID: ' + currentUser.id;
     
-    if (lastId >= 5000000) { alert('Лимит регистраций 5 000 000!'); return; }
-    lastId++;
-    await setDoc(counterRef, { lastId: lastId });
-    
-    const formattedId = 'XX' + String(lastId).padStart(7, '0');
-
-    // Создаем пользователя в базе
-    const newUser = { id: formattedId, nick, email, pass, balance: 10000000 };
-    const docRef = await addDoc(collection(db, "users"), newUser);
-    newUser.docId = docRef.id;
-
-    loginUser(newUser);
-  };
-
-  // ВХОД
-  window.doLogin = async () => {
-    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-    const pass = document.getElementById('loginPass').value;
-
-    const q = query(collection(db, "users"), where("email", "==", email), where("pass", "==", pass));
-    const snapshot = await getDocs(q);
-    
-    if (snapshot.empty) { alert('Неверная почта или пароль!'); return; }
-    
-    const userData = snapshot.docs[0].data();
-    userData.docId = snapshot.docs[0].id;
-    loginUser(userData);
-  };
-
-  function loginUser(user) {
-    currentUser = user;
-    balance = user.balance;
-    document.getElementById('uiNick').textContent = user.nick;
-    document.getElementById('uiId').textContent = 'ID: ' + user.id;
-    toggleAuth('game');
+    document.getElementById('loader').style.display = 'none';
+    document.getElementById('gameScreen').classList.remove('hidden');
     updateUI();
   }
-
-  window.doLogout = () => {
-    currentUser = null;
-    toggleAuth('login');
-  };
 
   function updateUI() {
     document.getElementById('balance').textContent = balance.toLocaleString('ru-RU') + ' ₽';
@@ -237,7 +185,6 @@
     }
   }
 
-  // АПГРЕЙД
   window.doUpgrade = () => {
     const key = document.getElementById('itemSelect').value;
     const item = ITEMS[key];
@@ -272,9 +219,8 @@
       updateUI();
       await saveBalance();
     }, 1000);
-  }
+  };
 
-  // ПОПОЛНЕНИЕ
   window.doDeposit = async () => {
     let amount = prompt('Введите сумму для пополнения:');
     if (amount && !isNaN(amount) && Number(amount) > 0) {
@@ -290,9 +236,8 @@
     updateUI();
   });
 
-  // СКРЫВАЕМ ЗАГРУЗКУ
-  document.getElementById('loader').style.display = 'none';
-  toggleAuth('login');
+  // Запускаем систему
+  initUser();
 </script>
 </body>
 </html>
