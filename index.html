@@ -6,445 +6,260 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BLACK RUSSIA // UPGRADER</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  :root{
-    --bg: #0f0f13; 
-    --panel: #18181f; 
-    --line: #2a2a35;
-    --white: #ffffff; 
-    --gray: #8e8e9f; 
-    --red: #e21a3d; 
-    --red-glow: rgba(226,26,61,.4);
-    --green: #2ecc71; 
-    --gold: #f1c40f;
-    --font: 'Montserrat', 'Arial', sans-serif;
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+  body {
+    background-color: #0a0a0c; color: #fff; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; min-height: 100vh; padding: 20px;
   }
-  body{
-    font-family: var(--font); background-color: var(--bg); color: var(--white);
-    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-    background-image: 
-      radial-gradient(circle at 50% 0%, #1e1e26 0%, #0f0f13 70%),
-      linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
-    background-size: 100% 100%, 30px 30px, 30px 30px;
-    padding: 20px 10px;
+  .box {
+    background: #15151a; border: 1px solid #2a2a35; border-radius: 12px;
+    padding: 30px 20px; width: 100%; max-width: 400px; text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+  }
+  .title { font-size: 20px; font-weight: bold; margin-bottom: 20px; text-transform: uppercase; }
+  .title span { color: #e21a3d; }
+  
+  .input-group { margin-bottom: 15px; text-align: left; }
+  .input-group label { font-size: 12px; color: #888; display: block; margin-bottom: 5px; }
+  input {
+    width: 100%; padding: 12px; background: #0a0a0c; border: 1px solid #2a2a35;
+    color: #fff; border-radius: 6px; font-size: 15px; outline: none;
+  }
+  input:focus { border-color: #e21a3d; }
+  
+  .btn {
+    width: 100%; padding: 14px; background: #e21a3d; color: #fff; border: none;
+    border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer;
+    margin-top: 10px; transition: 0.2s;
+  }
+  .btn:hover { background: #b3122c; }
+  .btn:disabled { background: #333; color: #777; cursor: not-allowed; }
+  
+  .link { display: inline-block; margin-top: 15px; font-size: 13px; color: #888; cursor: pointer; text-decoration: underline; }
+  
+  /* Игровой экран */
+  .profile { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #2a2a35; }
+  .user-info { text-align: left; }
+  .user-id { font-size: 11px; color: #e21a3d; font-weight: bold; margin-top: 3px; }
+  .balance { font-size: 18px; font-weight: bold; color: #f1c40f; }
+  
+  .item-display {
+    width: 120px; height: 120px; margin: 0 auto 20px; background: #0a0a0c;
+    border: 2px solid #2a2a35; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; font-size: 50px;
   }
   
-  .wrap{max-width: 800px; width: 100%; margin: 0 auto; position: relative;}
-  
-  /* Шапка */
-  .header{
-    display: flex; justify-content: space-between; align-items: center;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-    padding: 12px 20px; margin-bottom: 24px; box-shadow: 0 4px 15px rgba(0,0,0,.5);
-  }
-  .profile{display: flex; align-items: center; gap: 12px}
-  .avatar{
-    width: 44px; height: 44px; border-radius: 50%; background: #2a2a35;
-    border: 2px solid var(--red); display: flex; justify-content: center; align-items: center;
-    font-size: 20px;
-  }
-  .nickname{font-weight: bold; font-size: 16px}
-  .nickname span{color: var(--gray); font-size: 11px; display: block; font-weight: normal; margin-top: 2px}
-  
-  .wallet{text-align: right; display: flex; align-items: center; gap: 15px;}
-  .balance-val{font-weight: bold; font-size: 18px; color: var(--gold)}
-  .btn-deposit{
-    background: var(--red); color: #fff; border: none; border-radius: 6px;
-    padding: 8px 16px; font-weight: bold; font-size: 13px; cursor: pointer;
-    box-shadow: 0 4px 10px var(--red-glow); transition: all .2s;
-  }
-  .btn-deposit:hover{transform: translateY(-2px); box-shadow: 0 6px 15px var(--red-glow)}
-  .btn-logout{background: transparent; border: none; color: var(--gray); font-size: 11px; cursor: pointer; text-decoration: underline; margin-left: 10px;}
-
-  /* Экран входа */
-  .auth-screen {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    width: 100%; max-width: 400px; margin: 50px auto; background: var(--panel);
-    border: 1px solid var(--line); border-top: 3px solid var(--red); padding: 32px 24px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.6); border-radius: 12px; position: relative; z-index: 2;
-  }
-  .auth-title { font-size: 22px; font-weight: 900; margin-bottom: 24px; text-align: center; text-transform: uppercase; }
-  .auth-title span { color: var(--red); }
-  .auth-input {
-    width: 100%; padding: 14px; margin-bottom: 12px; background: #0f0f13;
-    border: 1px solid var(--line); color: var(--white); font-size: 15px; border-radius: 6px; outline: none; transition: border .2s;
-  }
-  .auth-input:focus { border-color: var(--red); }
-  .auth-btn {
-    width: 100%; padding: 14px; background: var(--red); color: #fff; border: none; border-radius: 6px;
-    font-weight: bold; font-size: 16px; cursor: pointer; margin-bottom: 16px; box-shadow: 0 4px 15px var(--red-glow);
-  }
-  .auth-switch { font-size: 12px; color: var(--gray); cursor: pointer; text-decoration: underline; }
-  .auth-error { color: var(--red); font-size: 12px; margin-bottom: 12px; min-height: 18px; text-align: center; font-weight: bold; }
-
-  /* Игровая панель (Рулетка) */
-  .game-panel{
-    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
-    padding: 30px; display: flex; flex-direction: column; align-items: center;
-    box-shadow: 0 10px 30px rgba(0,0,0,.5); position: relative; overflow: hidden;
-  }
-  
-  /* Лента рулетки */
-  .roulette-container {
-    width: 100%; height: 100px; background: #0a0a0e; border-radius: 8px;
-    border: 1px solid var(--line); position: relative; overflow: hidden; margin-bottom: 30px;
-    box-shadow: inset 0 0 20px rgba(0,0,0,.8);
-  }
-  /* Красная линия по центру */
-  .roulette-marker {
-    position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--red);
-    transform: translateX(-50%); z-index: 10; box-shadow: 0 0 10px var(--red);
-  }
-  /* Градиенты по краям */
-  .roulette-container::before, .roulette-container::after {
-    content: ""; position: absolute; top: 0; bottom: 0; width: 50px; z-index: 5; pointer-events: none;
-  }
-  .roulette-container::before { left: 0; background: linear-gradient(90deg, #0a0a0e, transparent); }
-  .roulette-container::after { right: 0; background: linear-gradient(-90deg, #0a0a0e, transparent); }
-
-  .roulette-track {
-    display: flex; height: 100%; align-items: center; position: absolute; left: 50%;
-    transition: transform 4s cubic-bezier(0.15, 0.9, 0.2, 1); /* Долгая остановка */
-  }
-  .r-item {
-    width: 80px; height: 80px; margin: 0 5px; background: #18181f; border-radius: 8px;
-    border: 1px solid var(--line); display: flex; justify-content: center; align-items: center;
-    flex-shrink: 0; position: relative; overflow: hidden;
-  }
-  .r-item img { width: 50px; height: 50px; object-fit: contain; filter: drop-shadow(0 0 5px rgba(255,255,255,.2)); }
-  .r-item.win { border-color: var(--red); box-shadow: inset 0 0 15px var(--red-glow); }
-
-  /* Выбор предмета */
-  .controls{ width: 100%; display: flex; gap: 10px; margin-bottom: 20px;}
-  .select-item{
-    flex: 1; background: #0f0f13; border: 1px solid var(--line); color: var(--white);
-    padding: 14px; font-size: 14px; border-radius: 8px; outline: none; cursor: pointer;
-  }
-  .select-item:focus{ border-color: var(--red); }
-  
-  .btn-upgrade{
-    width: 100%; padding: 18px; background: linear-gradient(90deg, #b3122c, var(--red)); color: #fff; border: none;
-    font-weight: 900; font-size: 20px; letter-spacing: 1px; border-radius: 8px;
-    cursor: pointer; transition: all .2s; box-shadow: 0 4px 20px var(--red-glow); text-transform: uppercase;
-  }
-  .btn-upgrade:hover:not(:disabled){ transform: translateY(-2px); box-shadow: 0 8px 25px var(--red-glow); }
-  .btn-upgrade:disabled{ opacity: .5; cursor: not-allowed; filter: grayscale(1); box-shadow: none; }
-
-  /* Модалка */
-  .modal-overlay{ position: fixed; inset: 0; background: rgba(0,0,0,.8); backdrop-filter: blur(5px); z-index: 100; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity .3s; }
-  .modal-overlay.show{ opacity: 1; pointer-events: auto; }
-  .modal{ background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 30px; text-align: center; width: 90%; max-width: 340px; box-shadow: 0 10px 40px rgba(0,0,0,.8); }
-  .modal h3{ margin-bottom: 20px; font-size: 18px; }
-  .modal input{ width: 100%; padding: 14px; margin-bottom: 20px; background: #0f0f13; border: 1px solid var(--line); color: #fff; border-radius: 6px; font-size: 16px; text-align: center; outline: none; }
-  .modal-btns{ display: flex; gap: 10px; }
-  .modal-btns button{ flex: 1; padding: 14px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
-  .btn-cancel{ background: var(--line); color: #fff; }
-  .btn-confirm{ background: var(--gold); color: #000; }
+  .result-text { font-weight: bold; font-size: 16px; margin-top: 15px; min-height: 20px; }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
 
-<!-- ЭКРАН 1: Вход -->
-<div id="loginScreen" class="auth-screen hidden">
-  <div class="auth-title">Вход в <span>BLACK RUSSIA</span></div>
-  <div class="auth-error" id="loginError"></div>
-  <input type="email" id="loginEmail" class="auth-input" placeholder="Ваша почта (email)">
-  <input type="password" id="loginPass" class="auth-input" placeholder="Пароль">
-  <button class="auth-btn" onclick="doLogin()">Войти</button>
-  <div class="auth-switch" onclick="switchAuth('reg')">Нет аккаунта? Зарегистрироваться</div>
-</div>
-
-<!-- ЭКРАН 2: Регистрация -->
-<div id="regScreen" class="auth-screen hidden">
-  <div class="auth-title">Регистрация</div>
-  <div class="auth-error" id="regError"></div>
-  <input type="text" id="regNick" class="auth-input" placeholder="Ваш Никнейм">
-  <input type="email" id="regEmail" class="auth-input" placeholder="Ваша почта (email)">
-  <input type="password" id="regPass" class="auth-input" placeholder="Придумайте пароль">
-  <button class="auth-btn" onclick="doRegister()">Создать аккаунт</button>
-  <div class="auth-switch" onclick="switchAuth('login')">Уже есть аккаунт? Войти</div>
-</div>
-
-<!-- ЭКРАН 3: Игра -->
-<div id="gameScreen" class="hidden" style="width:100%; display:flex; flex-direction:column; align-items:center;">
-  <div class="wrap">
-    <!-- Шапка -->
-    <div class="header">
-      <div class="profile">
-        <div class="avatar">👤</div>
-        <div class="nickname">
-          <span id="uiNick">Player_01</span>
-          <span id="uiId" style="color:var(--red); font-weight:bold;">ID: XX0000001</span>
-        </div>
-      </div>
-      <div class="wallet">
-        <div class="balance-val" id="balance">0 ₽</div>
-        <button class="btn-deposit" onclick="openModal()">Пополнить</button>
-        <button class="btn-logout" onclick="doLogout()">Выйти</button>
-      </div>
-    </div>
-
-    <!-- Игровая панель -->
-    <div class="game-panel">
-      
-      <!-- Рулетка -->
-      <div class="roulette-container">
-        <div class="roulette-marker"></div>
-        <div class="roulette-track" id="rouletteTrack">
-          <!-- Сюда JS будет вставлять картинки -->
-        </div>
-      </div>
-
-      <div class="controls">
-        <select class="select-item" id="itemSelect">
-          <option value="1">1 000 000 Виртов (Шанс: 70%)</option>
-          <option value="2">5 000 000 Виртов (Шанс: 50%)</option>
-          <option value="3">10 000 000 Виртов (Шанс: 30%)</option>
-          <option value="4">50 000 000 Виртов (Шанс: 10%)</option>
-        </select>
-      </div>
-
-      <button class="btn-upgrade" id="btnUpgrade" onclick="runUpgrade()">Апгрейд</button>
-      
-      <div id="resultText" style="margin-top: 20px; font-weight: bold; font-size: 16px; text-align: center; min-height: 24px;"></div>
-    </div>
+<!-- ЭКРАН 1: ВХОД -->
+<div id="loginScreen" class="box">
+  <div class="title">Вход в <span>BLACK RUSSIA</span></div>
+  <div class="input-group">
+    <label>Почта (Email)</label>
+    <input type="email" id="loginEmail" placeholder="example@mail.ru">
   </div>
+  <div class="input-group">
+    <label>Пароль</label>
+    <input type="password" id="loginPass" placeholder="••••••••">
+  </div>
+  <button class="btn" onclick="doLogin()">Войти</button>
+  <div class="link" onclick="toggleAuth('reg')">Нет аккаунта? Зарегистрироваться</div>
 </div>
 
-<!-- Модалка пополнения -->
-<div class="modal-overlay" id="depositModal">
-  <div class="modal">
-    <h3>Пополнение баланса</h3>
-    <input type="number" id="depositAmount" placeholder="Введите сумму" step="1000000">
-    <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal()">Отмена</button>
-      <button class="btn-confirm" onclick="doDeposit()">Оплатить</button>
+<!-- ЭКРАН 2: РЕГИСТРАЦИЯ -->
+<div id="regScreen" class="box hidden">
+  <div class="title">Регистрация</div>
+  <div class="input-group">
+    <label>Ваш Никнейм</label>
+    <input type="text" id="regNick" placeholder="Nickname">
+  </div>
+  <div class="input-group">
+    <label>Почта (Email)</label>
+    <input type="email" id="regEmail" placeholder="example@mail.ru">
+  </div>
+  <div class="input-group">
+    <label>Пароль</label>
+    <input type="password" id="regPass" placeholder="••••••••">
+  </div>
+  <button class="btn" onclick="doRegister()">Создать аккаунт</button>
+  <div class="link" onclick="toggleAuth('login')">Уже есть аккаунт? Войти</div>
+</div>
+
+<!-- ЭКРАН 3: ИГРА -->
+<div id="gameScreen" class="box hidden">
+  <div class="profile">
+    <div class="user-info">
+      <div id="uiNick" style="font-weight:bold;">Nickname</div>
+      <div id="uiId" class="user-id">ID: XX0000001</div>
     </div>
+    <div class="balance" id="balance">0 ₽</div>
+  </div>
+
+  <div class="item-display" id="itemDisplay">💎</div>
+
+  <select id="itemSelect" style="width:100%; padding:12px; margin-bottom:15px; background:#0a0a0c; border:1px solid #2a2a35; color:#fff; border-radius:6px; outline:none;">
+    <option value="1">1 000 000 Виртов (Шанс 70%)</option>
+    <option value="2">5 000 000 Виртов (Шанс 50%)</option>
+    <option value="3">10 000 000 Виртов (Шанс 30%)</option>
+    <option value="4">50 000 000 Виртов (Шанс 10%)</option>
+  </select>
+
+  <button class="btn" id="btnUpgrade" onclick="doUpgrade()">Апгрейд</button>
+  <div class="result-text" id="resultText"></div>
+  
+  <div style="margin-top: 20px;">
+    <button class="btn" style="background:transparent; border:1px solid #f1c40f; color:#f1c40f; margin-bottom:10px;" onclick="doDeposit()">Пополнить баланс</button>
+    <button class="btn" style="background:#2a2a35;" onclick="doLogout()">Выйти</button>
   </div>
 </div>
 
 <script>
-  // --- БАЗА ДАННЫХ ---
-  const DB = {
-    getUsers: () => JSON.parse(localStorage.getItem('br_users_v2') || '[]'),
-    saveUsers: (users) => localStorage.setItem('br_users_v2', JSON.stringify(users)),
-    getLastId: () => parseInt(localStorage.getItem('br_last_id_v2') || '0'),
-    setLastId: (id) => localStorage.setItem('br_last_id_v2', id),
-    getCurrentUser: () => {
-      const email = localStorage.getItem('br_current_user_v2');
-      if (!email) return null;
-      return DB.getUsers().find(u => u.email === email);
-    },
-    saveUser: (user) => {
-      const users = DB.getUsers();
-      const idx = users.findIndex(u => u.email === user.email);
-      if (idx !== -1) users[idx] = user;
-      DB.saveUsers(users);
-    }
-  };
-
-  // SVG-картинки для предметов (деньги, слитки, кейсы)
-  const TEX = {
-    money: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%232ecc71"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>`,
-    gold: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23f1c40f"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>`,
-    case: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23e21a3d"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>`,
-    diamond: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2300ffff"><path d="M12 2L2 9l10 13 10-13L12 2zm0 2.5L19.5 9 12 19 4.5 9 12 4.5zM12 16l-4-6h8l-4 6z"/></svg>`
-  };
+  // Простая база данных в браузере
+  const getUsers = () => JSON.parse(localStorage.getItem('br_users_v3') || '[]');
+  const saveUsers = (u) => localStorage.setItem('br_users_v3', JSON.stringify(u));
 
   let currentUser = null;
   let balance = 0;
 
-  function showScreen(id) {
-    ['loginScreen', 'regScreen', 'gameScreen'].forEach(s => document.getElementById(s).classList.add('hidden'));
-    document.getElementById(id).classList.remove('hidden');
-  }
-  function switchAuth(screen) {
-    document.getElementById('loginError').textContent = '';
-    document.getElementById('regError').textContent = '';
-    showScreen(screen === 'reg' ? 'regScreen' : 'loginScreen');
+  // Настройки предметов
+  const ITEMS = {
+    1: {cost: 1000000, chance: 70, icon: '💵'},
+    2: {cost: 5000000, chance: 50, icon: '🪙'},
+    3: {cost: 10000000, chance: 30, icon: '📦'},
+    4: {cost: 50000000, chance: 10, icon: '💎'}
+  };
+
+  // Смена экранов
+  function toggleAuth(screen) {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('regScreen').classList.add('hidden');
+    document.getElementById('gameScreen').classList.add('hidden');
+    document.getElementById(screen === 'reg' ? 'regScreen' : 'loginScreen').classList.remove('hidden');
   }
 
+  // Регистрация
   function doRegister() {
-    const nick = document.getElementById('regNick').value.trim();
-    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const nick = document.getElementById('regNick').value;
+    const email = document.getElementById('regEmail').value;
     const pass = document.getElementById('regPass').value;
-    const err = document.getElementById('regError');
 
-    if (!nick || !email || !pass) { err.textContent = 'Заполните все поля!'; return; }
-    if (!email.includes('@')) { err.textContent = 'Неверный формат почты!'; return; }
-
-    let users = DB.getUsers();
-    if (users.find(u => u.email === email)) { err.textContent = 'Эта почта уже занята!'; return; }
-
-    let lastId = DB.getLastId();
-    if (lastId >= 5000000) { err.textContent = 'Достигнут лимит регистраций!'; return; }
+    if(!nick || !email || !pass) { alert('Заполните все поля!'); return; }
     
-    lastId++;
-    DB.setLastId(lastId);
-    const formattedId = 'XX' + String(lastId).padStart(7, '0');
+    let users = getUsers();
+    if(users.find(u => u.email === email)) { alert('Эта почта уже занята!'); return; }
 
-    const newUser = { id: formattedId, nick: nick, email: email, pass: pass, balance: 50000000 };
+    let lastId = parseInt(localStorage.getItem('br_last_id_v3') || '0') + 1;
+    localStorage.setItem('br_last_id_v3', lastId);
+    let formattedId = 'XX' + String(lastId).padStart(7, '0');
+
+    let newUser = { id: formattedId, nick: nick, email: email, pass: pass, balance: 10000000 };
     users.push(newUser);
-    DB.saveUsers(users);
-    localStorage.setItem('br_current_user_v2', email);
-    enterGame(newUser);
+    saveUsers(users);
+    loginUser(newUser);
   }
 
+  // Вход
   function doLogin() {
-    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const email = document.getElementById('loginEmail').value;
     const pass = document.getElementById('loginPass').value;
-    const err = document.getElementById('loginError');
-
-    if (!email || !pass) { err.textContent = 'Заполните все поля!'; return; }
-    const user = DB.getUsers().find(u => u.email === email && u.pass === pass);
-    if (!user) { err.textContent = 'Неверная почта или пароль!'; return; }
-
-    localStorage.setItem('br_current_user_v2', email);
-    enterGame(user);
+    const user = getUsers().find(u => u.email === email && u.pass === pass);
+    
+    if(!user) { alert('Неверная почта или пароль!'); return; }
+    loginUser(user);
   }
 
-  function enterGame(user) {
+  function loginUser(user) {
     currentUser = user;
+    balance = user.balance;
     document.getElementById('uiNick').textContent = user.nick;
     document.getElementById('uiId').textContent = 'ID: ' + user.id;
-    balance = user.balance;
-    showScreen('gameScreen');
+    toggleAuth('game');
     updateUI();
-    
-    document.getElementById('loginEmail').value = '';
-    document.getElementById('loginPass').value = '';
-    document.getElementById('regNick').value = '';
-    document.getElementById('regEmail').value = '';
-    document.getElementById('regPass').value = '';
-    
-    initRoulette();
   }
 
   function doLogout() {
-    localStorage.removeItem('br_current_user_v2');
     currentUser = null;
-    showScreen('loginScreen');
+    toggleAuth('login');
   }
 
-  // --- ЛОГИКА АПГРЕЙДА ---
-  const balanceEl = document.getElementById('balance');
-  const btnUpgrade = document.getElementById('btnUpgrade');
-  const track = document.getElementById('rouletteTrack');
-  const resultText = document.getElementById('resultText');
-
-  const ITEMS = {
-    1: {cost: 1000000, chance: 70, img: TEX.money},
-    2: {cost: 5000000, chance: 50, img: TEX.gold},
-    3: {cost: 10000000, chance: 30, img: TEX.case},
-    4: {cost: 50000000, chance: 10, img: TEX.diamond}
-  };
-  const fmt = n => n.toLocaleString('ru-RU');
-
-  // Отрисовка начальной ленты (просто визуал)
-  function initRoulette() {
-    track.style.transform = 'translateX(0px)';
-    track.innerHTML = '';
-    for(let i=0; i<20; i++) {
-      const itemDiv = document.createElement('div');
-      itemDiv.className = 'r-item';
-      const img = document.createElement('img');
-      img.src = TEX.case; 
-      itemDiv.appendChild(img);
-      track.appendChild(itemDiv);
-    }
-  }
-
+  // Обновление интерфейса
   function updateUI() {
-    balanceEl.textContent = fmt(balance) + ' ₽';
-    const currentCost = ITEMS[document.getElementById('itemSelect').value].cost;
-    if (balance < currentCost) {
-      btnUpgrade.disabled = true;
-      btnUpgrade.textContent = 'Недостаточно средств';
+    document.getElementById('balance').textContent = balance.toLocaleString('ru-RU') + ' ₽';
+    const cost = ITEMS[document.getElementById('itemSelect').value].cost;
+    const btn = document.getElementById('btnUpgrade');
+    
+    if (balance < cost) {
+      btn.disabled = true;
+      btn.textContent = 'Недостаточно средств';
     } else {
-      btnUpgrade.disabled = false;
-      btnUpgrade.textContent = 'Апгрейд';
+      btn.disabled = false;
+      btn.textContent = 'Апгрейд';
     }
+
     if (currentUser) {
       currentUser.balance = balance;
-      DB.saveUser(currentUser);
+      let users = getUsers();
+      let idx = users.findIndex(u => u.email === currentUser.email);
+      if(idx !== -1) { users[idx].balance = balance; saveUsers(users); }
     }
   }
 
-  // Сама анимация и результат
-  function runUpgrade() {
-    const itemKey = document.getElementById('itemSelect').value;
-    const item = ITEMS[itemKey];
-    
+  // Сама игра
+  function doUpgrade() {
+    const key = document.getElementById('itemSelect').value;
+    const item = ITEMS[key];
+    const btn = document.getElementById('btnUpgrade');
+    const res = document.getElementById('resultText');
+    const iconDisplay = document.getElementById('itemDisplay');
+
     balance -= item.cost;
     updateUI();
-    btnUpgrade.disabled = true;
-    resultText.textContent = 'Крутим...';
-    resultText.style.color = 'var(--white)';
-
-    const success = Math.random() * 100 < item.chance;
     
-    // Формируем ленту для анимации (20 элементов)
-    track.style.transition = 'none';
-    track.style.transform = 'translateX(0px)';
-    track.innerHTML = '';
-    
-    const winningIndex = 15; // на каком элементе остановится
-    for(let i=0; i<20; i++) {
-      const div = document.createElement('div');
-      div.className = 'r-item';
-      const img = document.createElement('img');
-      
-      // На выигрышном индексе ставим нужный предмет (если успех - предмет, если провал - сгоревший)
-      if (i === winningIndex) {
-        img.src = success ? item.img : TEX.money; // при провале показываем просто деньги
-        div.classList.add('win');
-      } else {
-        // Рандомные предметы для фона ленты
-        const keys = Object.keys(TEX);
-        img.src = TEX[keys[Math.floor(Math.random() * keys.length)]];
-      }
-      div.appendChild(img);
-      track.appendChild(div);
-    }
+    btn.disabled = true;
+    btn.textContent = 'Крутим...';
+    res.textContent = '';
+    iconDisplay.style.opacity = '0.5';
 
-    // Запускаем анимацию прокрутки
     setTimeout(() => {
-      // Сдвигаем так, чтобы 15-й элемент оказался ровно по центру (красная линия)
-      // Каждый элемент 80px шириной + 10px отступы (margin) = 90px
-      const itemWidth = 90; 
-      const centerOffset = track.parentElement.offsetWidth / 2;
-      const itemPosition = (winningIndex * itemWidth) + (itemWidth / 2);
-      const translateX = centerOffset - itemPosition;
+      let success = Math.random() * 100 < item.chance;
       
-      track.style.transition = 'transform 4s cubic-bezier(0.15, 0.9, 0.2, 1)';
-      track.style.transform = `translateX(${translateX}px)`;
-    }, 50);
-
-    // Ждем окончания анимации (4 секунды) и выдаем результат
-    setTimeout(() => {
       if (success) {
-        const winAmount = item.cost * 2;
-        balance += winAmount;
-        resultText.textContent = `УСПЕХ! Вы выиграли ${fmt(winAmount)} ₽`;
-        resultText.style.color = 'var(--green)';
+        let win = item.cost * 2;
+        balance += win;
+        res.textContent = `УСПЕХ! Выигрыш: ${win.toLocaleString('ru-RU')} ₽`;
+        res.style.color = '#2ecc71';
+        iconDisplay.textContent = item.icon;
       } else {
-        resultText.textContent = 'ПРОВАЛ. Предмет сгорел.';
-        resultText.style.color = 'var(--red)';
+        res.textContent = 'ПРОВАЛ. Предмет сгорел.';
+        res.style.color = '#e21a3d';
+        iconDisplay.textContent = '💥';
       }
+      
+      iconDisplay.style.opacity = '1';
       updateUI();
-    }, 4100); // Чуть больше 4 секунд
+    }, 1000);
   }
 
-  function openModal() { document.getElementById('depositModal').classList.add('show'); }
-  function closeModal() { document.getElementById('depositModal').classList.remove('show'); }
+  // Пополнение
   function doDeposit() {
-    const amount = parseInt(document.getElementById('depositAmount').value);
-    if (amount > 0) {
-      balance += amount;
+    let amount = prompt('Введите сумму для пополнения (в рублях):');
+    if (amount && !isNaN(amount) && Number(amount) > 0) {
+      balance += Number(amount);
       updateUI();
-      closeModal();
-      document.getElementById('depositAmount').value = '';
     }
- 
+  }
+
+  // Меняем иконку при выборе предмета
+  document.getElementById('itemSelect').addEventListener('change', (e) => {
+    document.getElementById('itemDisplay').textContent = ITEMS[e.target.value].icon;
+    document.getElementById('resultText').textContent = '';
+    updateUI();
+  });
+
+</script>
+</body>
+</html>
