@@ -1,353 +1,531 @@
-<!-- language: HTML, file: index.html -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BLACK RUSSIA // UPGRADER BETA</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial', sans-serif; user-select: none; }
-  body {
-    background-color: #0c0c0e; color: #fff; display: flex; flex-direction: column;
-    align-items: center; min-height: 100vh; overflow-x: hidden; position: relative;
-  }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Апгрейд</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+        }
 
-  /* Верхняя панель (как на скрине) */
-  .top-bar {
-    width: 100%; max-width: 500px; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 1px solid #1a1a1f;
-  }
-  .logo-area { display: flex; align-items: center; gap: 5px; font-weight: 900; font-size: 18px; color: #ffd700; }
-  .logo-area span { color: #fff; font-size: 14px; font-weight: bold; margin-left: 5px; }
-  .beta-tag { font-size: 10px; background: #ffd700; color: #000; padding: 2px 6px; border-radius: 4px; margin-left: 10px; font-weight: bold; }
-  .login-btn { background: #ffd700; color: #000; border: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; }
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
 
-  /* Центральный блок с кругами */
-  .upgrader-visual {
-    position: relative; width: 300px; height: 300px; margin-top: 20px; display: flex; justify-content: center; align-items: center;
-  }
-  /* Внешнее кольцо с делениями */
-  .outer-ring {
-    position: absolute; width: 100%; height: 100%; border-radius: 50%;
-    border: 2px dashed #333; animation: rotateRing 30s linear infinite;
-  }
-  @keyframes rotateRing { 100% { transform: rotate(360deg); } }
-  /* Внутреннее кольцо (желтое свечение) */
-  .inner-ring {
-    position: absolute; width: 80%; height: 80%; border-radius: 50%;
-    border: 4px solid #222; border-top-color: #ffd700; border-bottom-color: #e21a3d;
-    box-shadow: 0 0 20px rgba(255,215,0,0.2), inset 0 0 20px rgba(255,215,0,0.1);
-    transition: transform 3s cubic-bezier(0.1, 0.8, 0.2, 1);
-  }
-  /* Сама стрелка (указатель) */
-  .pointer {
-    position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
-    width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent;
-    border-bottom: 20px solid #ffd700; filter: drop-shadow(0 0 10px #ffd700); z-index: 10;
-  }
-  /* Центральный логотип (шеврон) */
-  .center-logo {
-    width: 100px; height: 100px; z-index: 5;
-    background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" fill="%23ffd700" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L1 12h4v8h14v-8h4L12 2zm0 3l6 6h-3v6H9v-6H6l6-6z"/></svg>') no-repeat center;
-    background-size: contain;
-    filter: drop-shadow(0 0 15px rgba(255,215,0,0.5));
-  }
+        header {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            font-size: 14px;
+        }
+        .header-right {
+            color: #ff0000;
+            font-weight: bold;
+            font-style: italic;
+            font-size: 18px;
+        }
 
-  /* Блок выбора (как на скрине) */
-  .selection-area {
-    width: 100%; max-width: 500px; padding: 0 15px; display: flex; gap: 10px; margin-top: 30px;
-  }
-  .sel-box {
-    flex: 1; background: #131316; border: 1px solid #222; border-radius: 12px; padding: 15px; text-align: center;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 120px;
-  }
-  .sel-box h4 { font-size: 12px; color: #fff; margin-bottom: 5px; }
-  .sel-box p { font-size: 10px; color: #777; }
-  .gun-icon {
-    width: 80px; height: 40px; margin-top: 10px;
-    background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" fill="%23555" xmlns="http://www.w3.org/2000/svg"><path d="M21 9V7c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2v-4h1c1.1 0 2-.9 2-2zm-9 6H8v-4h4v4zm4 0h-2v-4h2v4z"/></svg>') no-repeat center;
-    background-size: contain;
-  }
+        .title {
+            text-align: center;
+            color: #cc0000;
+            font-style: italic;
+            font-family: serif;
+            margin-top: 10px;
+            font-size: 24px;
+            text-shadow: 0 0 10px rgba(204, 0, 0, 0.5);
+        }
 
-  /* Кнопка Улучшить */
-  .btn-main {
-    width: calc(100% - 30px); max-width: 470px; margin: 20px 0; padding: 16px;
-    background: linear-gradient(90deg, #ffcc00, #ffd700); color: #000;
-    border: none; border-radius: 12px; font-size: 18px; font-weight: 900; cursor: pointer;
-    text-transform: uppercase; box-shadow: 0 4px 15px rgba(255,215,0,0.3); transition: transform 0.1s;
-  }
-  .btn-main:active { transform: scale(0.98); }
-  .btn-main:disabled { background: #333; color: #777; box-shadow: none; cursor: not-allowed; }
+        .wheel-container {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
 
-  /* Панель баланса и пополнения */
-  .balance-bar {
-    width: 100%; max-width: 500px; padding: 15px 20px; display: flex; justify-content: space-between;
-    align-items: center; background: #111; border-top: 1px solid #222; margin-top: auto;
-  }
-  .balance-text { font-size: 18px; font-weight: bold; color: #ffd700; }
-  .btn-deposit {
-    background: transparent; color: #ffd700; border: 1px solid #ffd700; padding: 8px 16px;
-    border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px;
-  }
+        .wheel-track {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid #333;
+            box-shadow: inset 0 0 20px #000;
+        }
 
-  /* Модальные окна */
-  .modal-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100;
-    display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.3s;
-  }
-  .modal-overlay.show { opacity: 1; pointer-events: auto; }
-  .modal {
-    background: #15151a; border: 1px solid #333; border-radius: 16px; padding: 25px;
-    width: 90%; max-width: 350px; text-align: center;
-  }
-  .modal h3 { color: #ffd700; margin-bottom: 20px; font-size: 20px; }
-  
-  /* Слайдер для выбора суммы */
-  .slider-container { margin: 20px 0; }
-  .slider-val { font-size: 28px; font-weight: 900; color: #fff; margin-bottom: 15px; text-shadow: 0 0 10px rgba(255,215,0,0.3); }
-  input[type=range] {
-    -webkit-appearance: none; width: 100%; background: transparent;
-  }
-  input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none; height: 24px; width: 24px; border-radius: 50%;
-    background: #ffd700; cursor: pointer; margin-top: -8px; box-shadow: 0 0 10px #ffd700;
-  }
-  input[type=range]::-webkit-slider-runnable-track {
-    width: 100%; height: 8px; cursor: pointer; background: #333; border-radius: 4px;
-  }
-  
-  .btn-cancel { background: #333; color: #fff; border: none; padding: 12px; border-radius: 8px; width: 100%; font-weight: bold; margin-top: 10px; cursor: pointer; }
-  
-  /* Магазин пополнения */
-  .shop-item {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #0c0c0e; border: 1px solid #222; padding: 12px; border-radius: 8px; margin-bottom: 10px;
-  }
-  .shop-item span { font-weight: bold; color: #ffd700; }
-  .btn-buy {
-    background: #ffd700; color: #000; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer;
-  }
-</style>
+        .progress-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid transparent;
+            border-top-color: #ff0000;
+            border-right-color: #ff0000;
+            transform: rotate(-45deg);
+            transition: all 0.5s ease;
+            clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+        }
+
+        .wheel-center {
+            width: 60%;
+            height: 60%;
+            background: #1a1a1a;
+            border-radius: 50%;
+            border: 2px solid #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .bear-logo {
+            width: 80%;
+            filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.8));
+        }
+
+        .arrow-container {
+            position: absolute;
+            bottom: 0;
+            z-index: 3;
+            transform-origin: bottom center;
+            transition: transform 3s cubic-bezier(0.1, 0.7, 0.3, 1);
+        }
+
+        .arrow {
+            font-size: 40px;
+            color: #ff0000;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        .percent-text {
+            position: absolute;
+            bottom: -30px;
+            color: #ff0000;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .betting-panel {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 15px;
+            gap: 10px;
+        }
+
+        .bet-side {
+            background: #1e1e1e;
+            border-radius: 10px;
+            padding: 15px 10px;
+            flex: 1;
+            text-align: center;
+        }
+
+        .bet-label {
+            color: #cc0000;
+            font-size: 10px;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #ff0000;
+            color: #fff;
+            text-align: center;
+            font-size: 16px;
+            padding: 5px 0;
+            outline: none;
+        }
+
+        .quick-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            gap: 5px;
+        }
+
+        .quick-buttons button {
+            flex: 1;
+            background: #333;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 5px;
+            padding: 5px 0;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .quick-buttons button:active {
+            background: #ff0000;
+        }
+
+        .main-btn {
+            background: #ffcc00;
+            color: #000;
+            font-weight: bold;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            margin: 20px 15px;
+            padding: 15px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 204, 0, 0.3);
+            transition: transform 0.1s;
+        }
+
+        .main-btn:active {
+            transform: scale(0.98);
+        }
+
+        #result-message {
+            text-align: center;
+            color: #00ff00;
+            font-weight: bold;
+            height: 20px;
+        }
+
+        .bottom-nav {
+            margin-top: auto;
+            background: #000;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #222;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: 0.2s;
+        }
+
+        .nav-item.active {
+            opacity: 1;
+        }
+
+        .nav-item img {
+            width: 40px;
+        }
+
+        .profile-icon {
+            font-size: 30px;
+            margin-bottom: 5px;
+        }
+
+        .nav-item span {
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #profile-screen {
+            padding: 20px;
+            flex: 1;
+        }
+
+        .profile-card {
+            background: #1e1e1e;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .profile-info p {
+            font-size: 16px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+        }
+
+        .profile-info span {
+            color: #ffcc00;
+        }
+
+        .profile-edit {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .save-btn {
+            background: #ff0000;
+            color: #fff;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .deposit-btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            background: #333;
+            color: #888;
+            border: none;
+            border-radius: 10px;
+        }
+    </style>
 </head>
 <body>
 
-<!-- Верхняя панель -->
-<div class="top-bar">
-  <div class="logo-area">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="#ffd700"><path d="M12 2L1 12h4v8h14v-8h4L12 2zm0 3l6 6h-3v6H9v-6H6l6-6z"/></svg>
-    <span>UPGRADER</span>
-    <div class="beta-tag">БЕТА</div>
-  </div>
-  <button class="login-btn">Войти</button>
-</div>
+    <header>
+        <div class="header-left">
+            <span class="user-icon">👤</span>
+        </div>
+        <div class="header-right">
+            <span id="header-id">Id:Xx0000000</span>
+        </div>
+    </header>
 
-<!-- Круглая шкала -->
-<div class="upgrader-visual">
-  <div class="outer-ring"></div>
-  <div class="inner-ring" id="innerRing"></div>
-  <div class="pointer"></div>
-  <div class="center-logo"></div>
-</div>
+    <main id="upgrade-screen">
+        <h1 class="title">Бр-Апгрейдор</h1>
 
-<!-- Блок выбора предметов -->
-<div class="selection-area">
-  <div class="sel-box">
-    <h4>Выберите предметы и/или баланс</h4>
-    <p>Вы можете выбрать несколько предметов</p>
-    <div class="gun-icon"></div>
-  </div>
-  <div class="sel-box">
-    <h4>Выберите предмет для апгрейда</h4>
-    <p>Нажмите, чтобы выбрать</p>
-    <div class="gun-icon"></div>
-  </div>
-</div>
+        <div class="wheel-container">
+            <div class="wheel-track"></div>
+            <div class="progress-ring" id="progress-ring"></div>
+            <div class="wheel-center">
+                <img src="https://cdn-icons-png.flaticon.com/512/616/616430.png" alt="Bear" class="bear-logo">
+            </div>
+            <div class="arrow-container" id="arrow-container">
+                <div class="arrow" id="arrow">▲</div>
+            </div>
+            <div class="percent-text" id="percent-text">0%</div>
+        </div>
 
-<!-- Кнопка Улучшить -->
-<button class="btn-main" id="btnUpgrade" onclick="openBetModal()">Улучшить</button>
+        <div class="betting-panel">
+            <div class="bet-side">
+                <p class="bet-label">Введите сколько<br>валюты хотите<br>закинуть для апгрейда</p>
+                <input type="number" id="bet-amount" placeholder="Сумма ставки" value="100">
+                <div class="quick-buttons">
+                    <button onclick="setMultiplier(2)">2x</button>
+                    <button onclick="setMultiplier(5)">5x</button>
+                    <button onclick="setMultiplier(10)">10x</button>
+                </div>
+            </div>
+            <div class="bet-side">
+                <p class="bet-label">ведите валюту<br>сколько хотите<br>попробовать получить</p>
+                <input type="number" id="target-amount" placeholder="Желаемый выигрыш" value="200">
+                <div class="quick-buttons">
+                    <button onclick="setPercent(30)">30%</button>
+                    <button onclick="setPercent(50)">50%</button>
+                    <button onclick="setPercent(75)">75%</button>
+                </div>
+            </div>
+        </div>
 
-<!-- Нижняя панель с балансом -->
-<div class="balance-bar">
-  <div class="balance-text" id="balanceDisplay">0 ₽</div>
-  <button class="btn-deposit" onclick="openShop()">+ Пополнить</button>
-</div>
+        <button id="upgrade-btn" class="main-btn">
+            <span>⌃</span> Улучшить
+        </button>
+        
+        <p id="result-message"></p>
+    </main>
 
-<!-- Модалка ставки (слайдер) -->
-<div class="modal-overlay" id="betModal">
-  <div class="modal">
-    <h3>Сумма апгрейда</h3>
-    <div class="slider-container">
-      <div class="slider-val" id="betAmountText">1 000 000 ₽</div>
-      <input type="range" id="betSlider" min="1" max="5" step="1" value="1" oninput="updateBetSlider()">
-    </div>
-    <button class="btn-main" onclick="startUpgrade()">Крутить</button>
-    <button class="btn-cancel" onclick="closeBetModal()">Отмена</button>
-  </div>
-</div>
+    <main id="profile-screen" class="hidden">
+        <h1 class="title">Профиль</h1>
+        <div class="profile-card">
+            <div class="profile-info">
+                <p><strong>ID:</strong> <span id="profile-id">Xx0000000</span></p>
+                <p><strong>Ник:</strong> <span id="profile-nick">Игрок</span></p>
+                <p><strong>Баланс:</strong> <span id="profile-balance">1 000 000</span> ₽</p>
+            </div>
+            <div class="profile-edit">
+                <input type="text" id="new-nick" placeholder="Новый никнейм">
+                <button onclick="changeNick()" class="save-btn">Сохранить</button>
+            </div>
+            <button class="deposit-btn" disabled>Пополнить (Скоро)</button>
+        </div>
+    </main>
 
-<!-- Модалка магазина (Донат) -->
-<div class="modal-overlay" id="shopModal">
-  <div class="modal">
-    <h3>Магазин Виртов</h3>
-    <div class="shop-item">
-      <span>1 000 000 Виртов</span>
-      <button class="btn-buy" onclick="buyVirts(1000000)">30 ₽</button>
-    </div>
-    <div class="shop-item">
-      <span>5 000 000 Виртов</span>
-      <button class="btn-buy" onclick="buyVirts(5000000)">120 ₽</button>
-    </div>
-    <div class="shop-item">
-      <span>10 000 000 Виртов</span>
-      <button class="btn-buy" onclick="buyVirts(10000000)">200 ₽</button>
-    </div>
-    <button class="btn-cancel" onclick="closeShop()">Закрыть</button>
-  </div>
-</div>
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('upgrade')" id="nav-upgrade">
+            <img src="https://cdn-icons-png.flaticon.com/512/616/616430.png" alt="Апгрейд">
+            <span>апгрейдор</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('profile')" id="nav-profile">
+            <div class="profile-icon">🐻</div>
+            <span>профиль</span>
+        </div>
+    </nav>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, doc, getDoc, setDoc, updateDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    <script>
+        let user = {
+            id: "Xx0000000",
+            nick: "Игрок",
+            balance: 1000000
+        };
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyDCuBch8t_19btZirHTUCDTLXo14Z3Ptnk",
-    authDomain: "black-russia-upgrader-8120e.firebaseapp.com",
-    projectId: "black-russia-upgrader-8120e",
-    storageBucket: "black-russia-upgrader-8120e.firebasestorage.app",
-    messagingSenderId: "400668354545",
-    appId: "1:400668354545:web:c9e914705811a15ed10650"
-  };
+        function updateUI() {
+            document.getElementById('header-id').innerText = `Id:${user.id}`;
+            document.getElementById('profile-id').innerText = user.id;
+            document.getElementById('profile-nick').innerText = user.nick;
+            document.getElementById('profile-balance').innerText = user.balance.toLocaleString('ru-RU');
+        }
+        updateUI();
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+        function switchTab(tab) {
+            const upgradeScreen = document.getElementById('upgrade-screen');
+            const profileScreen = document.getElementById('profile-screen');
+            const navUpgrade = document.getElementById('nav-upgrade');
+            const navProfile = document.getElementById('nav-profile');
 
-  let currentUser = null;
-  let balance = 0;
-  let currentRingRotation = 0;
+            if (tab === 'upgrade') {
+                upgradeScreen.classList.remove('hidden');
+                profileScreen.classList.add('hidden');
+                navUpgrade.classList.add('active');
+                navProfile.classList.remove('active');
+            } else {
+                upgradeScreen.classList.add('hidden');
+                profileScreen.classList.remove('hidden');
+                navUpgrade.classList.remove('active');
+                navProfile.classList.add('active');
+            }
+        }
 
-  // Суммы для слайдера (от 1кк до 5кк)
-  const BETS = [1000000, 2000000, 3000000, 4000000, 5000000];
-  const CHANCES = [70, 55, 40, 25, 10]; // Шанс успеха для каждой суммы
+        const betInput = document.getElementById('bet-amount');
+        const targetInput = document.getElementById('target-amount');
+        const percentText = document.getElementById('percent-text');
+        const progressRing = document.getElementById('progress-ring');
 
-  async function initUser() {
-    let deviceId = localStorage.getItem('br_device_v4');
-    if (!deviceId) {
-      deviceId = 'dev_' + Math.random().toString(36).substr(2, 9);
-      localStorage.setItem('br_device_v4', deviceId);
-    }
+        function setMultiplier(mult) {
+            let bet = parseFloat(betInput.value) || 0;
+            targetInput.value = bet * mult;
+            calculateChance();
+        }
 
-    const userRef = doc(db, "users", deviceId);
-    const userSnap = await getDoc(userRef);
+        function setPercent(percent) {
+            let bet = parseFloat(betInput.value) || 0;
+            if (bet > 0) {
+                targetInput.value = Math.round(bet * (100 / percent));
+                calculateChance();
+            }
+        }
 
-    if (userSnap.exists()) {
-      currentUser = userSnap.data();
-    } else {
-      const counterRef = doc(db, "system", "counter");
-      let newId = 1;
-      try {
-        await runTransaction(db, async (transaction) => {
-          const c = await transaction.get(counterRef);
-          if (!c.exists()) { transaction.set(counterRef, { lastId: 1 }); newId = 1; }
-          else { newId = c.data().lastId + 1; transaction.update(counterRef, { lastId: newId }); }
+        function calculateChance() {
+            let bet = parseFloat(betInput.value) || 0;
+            let target = parseFloat(targetInput.value) || 0;
+
+            if (target > 0 && bet > 0) {
+                let chance = (bet / target) * 100;
+                
+                if (chance > 99) chance = 99;
+                if (chance < 1) chance = 1;
+
+                percentText.innerText = Math.round(chance) + "%";
+                let degrees = (chance / 100) * 360;
+                
+                if (chance <= 25) {
+                    progressRing.style.borderTopColor = "#ff0000";
+                    progressRing.style.borderRightColor = "transparent";
+                    progressRing.style.transform = `rotate(${degrees}deg)`;
+                } else if (chance <= 50) {
+                    progressRing.style.borderTopColor = "#ff0000";
+                    progressRing.style.borderRightColor = "#ff0000";
+                    progressRing.style.transform = `rotate(${degrees}deg)`;
+                } else {
+                    progressRing.style.borderTopColor = "#ff0000";
+                    progressRing.style.borderRightColor = "#ff0000";
+                    progressRing.style.borderBottomColor = "#ff0000";
+                    progressRing.style.transform = `rotate(${degrees}deg)`;
+                }
+            }
+        }
+
+        betInput.addEventListener('input', calculateChance);
+        targetInput.addEventListener('input', calculateChance);
+
+        const upgradeBtn = document.getElementById('upgrade-btn');
+        const arrowContainer = document.getElementById('arrow-container');
+        const resultMessage = document.getElementById('result-message');
+
+        let isSpinning = false;
+
+        upgradeBtn.addEventListener('click', () => {
+            if (isSpinning) return;
+
+            let bet = parseFloat(betInput.value) || 0;
+            let target = parseFloat(targetInput.value) || 0;
+
+            if (bet <= 0 || target <= 0) {
+                alert("Введите корректные суммы!");
+                return;
+            }
+
+            if (bet > user.balance) {
+                alert("Недостаточно средств на балансе!");
+                return;
+            }
+
+            user.balance -= bet;
+            updateUI();
+            resultMessage.innerText = "";
+            isSpinning = true;
+
+            let chance = (bet / target) * 100;
+            if (chance > 99) chance = 99;
+            
+            let roll = Math.random() * 100;
+            let win = roll <= chance;
+
+            let randomDegree = Math.floor(Math.random() * 360) + 1800;
+            arrowContainer.style.transform = `rotate(${randomDegree}deg)`;
+
+            setTimeout(() => {
+                isSpinning = false;
+                
+                if (win) {
+                    resultMessage.style.color = "#00ff00";
+                    resultMessage.innerText = `Вы выиграли ${target.toLocaleString('ru-RU')} ₽!`;
+                    user.balance += target;
+                } else {
+                    resultMessage.style.color = "#ff0000";
+                    resultMessage.innerText = `Вы проиграли ${bet.toLocaleString('ru-RU')} ₽.`;
+                }
+                
+                updateUI();
+                
+                setTimeout(() => {
+                    arrowContainer.style.transition = 'none';
+                    arrowContainer.style.transform = `rotate(0deg)`;
+                    setTimeout(() => {
+                        arrowContainer.style.transition = 'transform 3s cubic-bezier(0.1, 0.7, 0.3, 1)';
+                    }, 50);
+                }, 1000);
+
+            }, 3000);
         });
-      } catch (e) {}
 
-      currentUser = {
-        id: 'XX' + String(newId).padStart(7, '0'),
-        nick: 'Player_' + newId,
-        balance: 10000000
-      };
-      await setDoc(userRef, currentUser);
-    }
-    currentUser.docId = deviceId;
-    balance = currentUser.balance;
-    updateUI();
-  }
+        function changeNick() {
+            let newNick = document.getElementById('new-nick').value;
+            if (newNick.trim() !== "") {
+                user.nick = newNick;
+                document.getElementById('profile-nick').innerText = user.nick;
+                document.getElementById('new-nick').value = "";
+                alert("Ник успешно изменен!");
+            }
+        }
 
-  function updateUI() {
-    document.getElementById('balanceDisplay').textContent = balance.toLocaleString('ru-RU') + ' ₽';
-  }
-
-  async function saveBalance() {
-    if (currentUser) {
-      await updateDoc(doc(db, "users", currentUser.docId), { balance: balance });
-    }
-  }
-
-  // --- ЛОГИКА ИНТЕРФЕЙСА ---
-
-  window.openBetModal = () => document.getElementById('betModal').classList.add('show');
-  window.closeBetModal = () => document.getElementById('betModal').classList.remove('show');
-  
-  window.openShop = () => document.getElementById('shopModal').classList.add('show');
-  window.closeShop = () => document.getElementById('shopModal').classList.remove('show');
-
-  window.updateBetSlider = () => {
-    const val = document.getElementById('betSlider').value;
-    const amount = BETS[val - 1];
-    document.getElementById('betAmountText').textContent = amount.toLocaleString('ru-RU') + ' ₽';
-  };
-
-  // --- САМ АПГРЕЙД (КРУЧЕНИЕ) ---
-  window.startUpgrade = () => {
-    const sliderVal = document.getElementById('betSlider').value;
-    const betAmount = BETS[sliderVal - 1];
-    const chance = CHANCES[sliderVal - 1];
-
-    if (balance < betAmount) { alert('Недостаточно средств!'); return; }
-
-    closeBetModal();
-    balance -= betAmount;
-    updateUI();
-    saveBalance();
-
-    const ring = document.getElementById('innerRing');
-    const btn = document.getElementById('btnUpgrade');
-    btn.disabled = true;
-    btn.textContent = 'Крутим...';
-
-    // Рандомим успех
-    const success = Math.random() * 100 < chance;
-
-    // Крутим кольцо на несколько полных оборотов + случайный угол (от 1440 до 2160 градусов)
-    const spins = 4 + Math.floor(Math.random() * 2); 
-    const randomAngle = Math.floor(Math.random() * 360);
-    currentRingRotation += (spins * 360) + randomAngle;
-
-    ring.style.transform = `rotate(${currentRingRotation}deg)`;
-
-    // Ждем окончания анимации (3 секунды)
-    setTimeout(async () => {
-      btn.disabled = false;
-      btn.textContent = 'Улучшить';
-
-      if (success) {
-        const win = betAmount * 2;
-        balance += win;
-        alert(`УСПЕХ! Вы выиграли ${win.toLocaleString('ru-RU')} Виртов!`);
-      } else {
-        alert('ПРОВАЛ. Предмет сгорел.');
-      }
-      updateUI();
-      await saveBalance();
-    }, 3000);
-  };
-
-  // --- ПОКУПКА ВИРТОВ (СИМУЛЯЦИЯ ОПЛАТЫ) ---
-  window.buyVirts = async (amount) => {
-    // Имитация оплаты. В реальности тут должен быть переход на ЮKassa или CryptoBot.
-    const confirmPay = confirm(`Вы хотите купить ${amount.toLocaleString('ru-RU')} Виртов?\n\n(Это симулятор. Реальные деньги не списываются)`);
-    if (confirmPay) {
-      balance += amount;
-      updateUI();
-      await saveBalance();
-      closeShop();
-      alert('Баланс успешно пополнен!');
-    }
-  };
-
-  // Запуск
-  initUser();
-</script>
+        calculateChance();
+    </script>
 </body>
 </html>
