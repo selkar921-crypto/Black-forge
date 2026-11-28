@@ -2,16 +2,11 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Апгрейд</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Бр-Апгрейдор</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Arial', sans-serif;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial', sans-serif; }
+        
         body {
             background-color: #121212;
             color: #ffffff;
@@ -21,283 +16,81 @@
             overflow: hidden;
         }
 
-        header {
-            display: flex;
-            justify-content: space-between;
-            padding: 15px 20px;
-            font-size: 14px;
-        }
-        .header-right {
-            color: #ff0000;
-            font-weight: bold;
-            font-style: italic;
-            font-size: 18px;
-        }
+        /* Шапка */
+        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; font-size: 14px; }
+        .header-right { color: #ff0000; font-weight: bold; font-style: italic; font-size: 18px; }
 
-        .title {
-            text-align: center;
-            color: #cc0000;
-            font-style: italic;
-            font-family: serif;
-            margin-top: 10px;
-            font-size: 24px;
-            text-shadow: 0 0 10px rgba(204, 0, 0, 0.5);
-        }
+        /* Заголовок */
+        .title { text-align: center; color: #cc0000; font-style: italic; font-family: serif; margin-top: 5px; font-size: 24px; text-shadow: 0 0 10px rgba(204, 0, 0, 0.5); }
 
-        .wheel-container {
-            position: relative;
-            width: 280px;
-            height: 280px;
-            margin: 20px auto;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
+        /* Круг */
+        .wheel-container { position: relative; width: 280px; height: 280px; margin: 20px auto; display: flex; justify-content: center; align-items: center; }
+        .wheel-track { position: absolute; width: 100%; height: 100%; border-radius: 50%; border: 4px solid #333; box-shadow: inset 0 0 20px #000; }
+        .progress-ring { position: absolute; width: 100%; height: 100%; border-radius: 50%; border: 8px solid transparent; border-top-color: #ff0000; border-right-color: #ff0000; transform: rotate(-45deg); transition: all 0.5s ease; clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%); }
+        
+        /* Центральная картинка */
+        .wheel-center { width: 60%; height: 60%; background: #1a1a1a; border-radius: 50%; border: 2px solid #333; display: flex; justify-content: center; align-items: center; z-index: 2; }
+        .bear-logo { width: 80%; filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.8)); }
+        
+        .arrow-container { position: absolute; bottom: 0; z-index: 3; transform-origin: bottom center; transition: transform 3s cubic-bezier(0.1, 0.7, 0.3, 1); }
+        .arrow { font-size: 40px; color: #ff0000; text-shadow: 0 0 10px #ff0000; }
+        .percent-text { position: absolute; bottom: -30px; color: #ff0000; font-weight: bold; font-size: 20px; }
 
-        .wheel-track {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            border: 4px solid #333;
-            box-shadow: inset 0 0 20px #000;
-        }
+        /* Панель ставок */
+        .betting-panel { display: flex; justify-content: space-between; padding: 0 15px; gap: 10px; }
+        .bet-side { background: #1e1e1e; border-radius: 10px; padding: 15px 10px; flex: 1; text-align: center; }
+        .bet-label { color: #cc0000; font-size: 10px; margin-bottom: 10px; font-style: italic; }
+        input[type="number"], input[type="text"] { width: 100%; background: transparent; border: none; border-bottom: 1px solid #ff0000; color: #fff; text-align: center; font-size: 16px; padding: 5px 0; outline: none; }
+        
+        /* Кнопки быстрых ставок */
+        .quick-buttons { display: flex; justify-content: space-between; margin-top: 10px; gap: 5px; }
+        .quick-buttons button { flex: 1; background: #333; border: 1px solid #444; color: #fff; border-radius: 5px; padding: 5px 0; font-size: 12px; cursor: pointer; transition: 0.2s; }
+        .quick-buttons button:active { background: #ff0000; }
 
-        .progress-ring {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            border: 8px solid transparent;
-            border-top-color: #ff0000;
-            border-right-color: #ff0000;
-            transform: rotate(-45deg);
-            transition: all 0.5s ease;
-            clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
-        }
+        /* Главная кнопка */
+        .main-btn { background: #ffcc00; color: #000; font-weight: bold; font-size: 18px; border: none; border-radius: 10px; margin: 20px auto; padding: 15px; cursor: pointer; box-shadow: 0 5px 15px rgba(255, 204, 0, 0.3); transition: transform 0.1s; display: block; width: calc(100% - 30px); }
+        .main-btn:active { transform: scale(0.98); }
+        #result-message { text-align: center; color: #00ff00; font-weight: bold; height: 20px; margin-top: 5px; }
 
-        .wheel-center {
-            width: 60%;
-            height: 60%;
-            background: #1a1a1a;
-            border-radius: 50%;
-            border: 2px solid #333;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 2;
-        }
-
-        .bear-logo {
-            width: 80%;
-            filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.8));
-        }
-
-        .arrow-container {
-            position: absolute;
-            bottom: 0;
-            z-index: 3;
-            transform-origin: bottom center;
-            transition: transform 3s cubic-bezier(0.1, 0.7, 0.3, 1);
-        }
-
-        .arrow {
-            font-size: 40px;
-            color: #ff0000;
-            text-shadow: 0 0 10px #ff0000;
-        }
-
-        .percent-text {
-            position: absolute;
-            bottom: -30px;
-            color: #ff0000;
-            font-weight: bold;
-            font-size: 20px;
-        }
-
-        .betting-panel {
-            display: flex;
-            justify-content: space-between;
-            padding: 0 15px;
-            gap: 10px;
-        }
-
-        .bet-side {
-            background: #1e1e1e;
-            border-radius: 10px;
-            padding: 15px 10px;
-            flex: 1;
-            text-align: center;
-        }
-
-        .bet-label {
-            color: #cc0000;
-            font-size: 10px;
-            margin-bottom: 10px;
-            font-style: italic;
-        }
-
-        input[type="number"], input[type="text"] {
-            width: 100%;
-            background: transparent;
-            border: none;
-            border-bottom: 1px solid #ff0000;
-            color: #fff;
-            text-align: center;
-            font-size: 16px;
-            padding: 5px 0;
-            outline: none;
-        }
-
-        .quick-buttons {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 10px;
-            gap: 5px;
-        }
-
-        .quick-buttons button {
-            flex: 1;
-            background: #333;
-            border: 1px solid #444;
-            color: #fff;
-            border-radius: 5px;
-            padding: 5px 0;
-            font-size: 12px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .quick-buttons button:active {
-            background: #ff0000;
-        }
-
-        .main-btn {
-            background: #ffcc00;
-            color: #000;
-            font-weight: bold;
-            font-size: 18px;
-            border: none;
-            border-radius: 10px;
-            margin: 20px 15px;
-            padding: 15px;
-            cursor: pointer;
-            box-shadow: 0 5px 15px rgba(255, 204, 0, 0.3);
-            transition: transform 0.1s;
-        }
-
-        .main-btn:active {
-            transform: scale(0.98);
-        }
-
-        #result-message {
-            text-align: center;
-            color: #00ff00;
-            font-weight: bold;
-            height: 20px;
-        }
-
+        /* Нижнее меню (ИСПРАВЛЕНО) */
         .bottom-nav {
             margin-top: auto;
-            background: #000;
+            background: #1a1a1a; /* Сделал чуть светлее черного */
             display: flex;
             justify-content: space-around;
             padding: 10px 0;
-            border-top: 1px solid #222;
-        }
-
-        .nav-item {
-            display: flex;
-            flex-direction: column;
+            border-top: 2px solid #333;
+            height: 80px; /* Фиксированная высота */
             align-items: center;
-            cursor: pointer;
-            opacity: 0.5;
-            transition: 0.2s;
+            position: relative;
+            z-index: 10;
         }
+        .nav-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; opacity: 0.6; transition: 0.2s; }
+        .nav-item.active { opacity: 1; transform: translateY(-3px); } /* Приподнимаем активную кнопку */
+        .nav-item img { width: 35px; height: 35px; margin-bottom: 5px; object-fit: contain; }
+        .nav-item span { color: #fff; font-size: 12px; font-weight: bold; }
+        .profile-icon { font-size: 30px; margin-bottom: 5px; line-height: 35px; } /* Котик для профиля */
 
-        .nav-item.active {
-            opacity: 1;
-        }
-
-        .nav-item img {
-            width: 40px;
-        }
-
-        .profile-icon {
-            font-size: 30px;
-            margin-bottom: 5px;
-        }
-
-        .nav-item span {
-            color: #fff;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        #profile-screen {
-            padding: 20px;
-            flex: 1;
-        }
-
-        .profile-card {
-            background: #1e1e1e;
-            border-radius: 15px;
-            padding: 20px;
-            margin-top: 20px;
-        }
-
-        .profile-info p {
-            font-size: 16px;
-            margin-bottom: 10px;
-            border-bottom: 1px solid #333;
-            padding-bottom: 5px;
-        }
-
-        .profile-info span {
-            color: #ffcc00;
-        }
-
-        .profile-edit {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        .save-btn {
-            background: #ff0000;
-            color: #fff;
-            border: none;
-            padding: 5px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        .deposit-btn {
-            width: 100%;
-            margin-top: 20px;
-            padding: 15px;
-            background: #333;
-            color: #888;
-            border: none;
-            border-radius: 10px;
-        }
+        /* Профиль */
+        .hidden { display: none !important; }
+        #profile-screen { padding: 20px; flex: 1; overflow-y: auto; }
+        .profile-card { background: #1e1e1e; border-radius: 15px; padding: 20px; margin-top: 20px; }
+        .profile-info p { font-size: 16px; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 5px; }
+        .profile-info span { color: #ffcc00; }
+        .profile-edit { display: flex; gap: 10px; margin-top: 20px; }
+        .save-btn { background: #ff0000; color: #fff; border: none; padding: 5px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .deposit-btn { width: 100%; margin-top: 20px; padding: 15px; background: #333; color: #888; border: none; border-radius: 10px; }
     </style>
 </head>
 <body>
 
+    <!-- Шапка -->
     <header>
-        <div class="header-left">
-            <span class="user-icon">👤</span>
-        </div>
-        <div class="header-right">
-            <span id="header-id">Id:Xx0000000</span>
-        </div>
+        <div class="header-left"><span class="user-icon">👤</span></div>
+        <div class="header-right"><span id="header-id">Id:Загрузка...</span></div>
     </header>
 
+    <!-- Экран Апгрейда -->
     <main id="upgrade-screen">
         <h1 class="title">Бр-Апгрейдор</h1>
 
@@ -305,7 +98,8 @@
             <div class="wheel-track"></div>
             <div class="progress-ring" id="progress-ring"></div>
             <div class="wheel-center">
-                <img src="https://cdn-icons-png.flaticon.com/512/616/616430.png" alt="Bear" class="bear-logo">
+                <!-- Картинка котика -->
+                <img src="https://cdn-icons-png.flaticon.com/512/616/616430.png" alt="Логотип" class="bear-logo">
             </div>
             <div class="arrow-container" id="arrow-container">
                 <div class="arrow" id="arrow">▲</div>
@@ -341,13 +135,14 @@
         <p id="result-message"></p>
     </main>
 
+    <!-- Экран Профиля (Скрыт) -->
     <main id="profile-screen" class="hidden">
         <h1 class="title">Профиль</h1>
         <div class="profile-card">
             <div class="profile-info">
-                <p><strong>ID:</strong> <span id="profile-id">Xx0000000</span></p>
+                <p><strong>ID:</strong> <span id="profile-id">...</span></p>
                 <p><strong>Ник:</strong> <span id="profile-nick">Игрок</span></p>
-                <p><strong>Баланс:</strong> <span id="profile-balance">1 000 000</span> ₽</p>
+                <p><strong>Баланс:</strong> <span id="profile-balance">0</span> ₽</p>
             </div>
             <div class="profile-edit">
                 <input type="text" id="new-nick" placeholder="Новый никнейм">
@@ -357,31 +152,39 @@
         </div>
     </main>
 
+    <!-- Нижнее меню (ИСПРАВЛЕНО) -->
     <nav class="bottom-nav">
+        <!-- Иконка для апгрейда (медведь) -->
         <div class="nav-item active" onclick="switchTab('upgrade')" id="nav-upgrade">
             <img src="https://cdn-icons-png.flaticon.com/512/616/616430.png" alt="Апгрейд">
             <span>апгрейдор</span>
         </div>
+        <!-- Иконка для профиля (котик) -->
         <div class="nav-item" onclick="switchTab('profile')" id="nav-profile">
-            <div class="profile-icon">🐻</div>
+            <div class="profile-icon">🐱</div>
             <span>профиль</span>
         </div>
     </nav>
 
     <script>
+        // Генерируем случайный ID один раз при загрузке (чтобы он был уникальным)
+        // В будущем здесь будет браться ID из базы данных
+        const randomId = "Xx" + Math.floor(1000000 + Math.random() * 9000000);
+
         let user = {
-            id: "Xx0000000",
+            id: randomId, 
             nick: "Игрок",
             balance: 1000000
         };
 
         function updateUI() {
+            // Подставляем ID в шапку и профиль
             document.getElementById('header-id').innerText = `Id:${user.id}`;
             document.getElementById('profile-id').innerText = user.id;
             document.getElementById('profile-nick').innerText = user.nick;
             document.getElementById('profile-balance').innerText = user.balance.toLocaleString('ru-RU');
         }
-        updateUI();
+        updateUI(); // Запускаем при старте
 
         function switchTab(tab) {
             const upgradeScreen = document.getElementById('upgrade-screen');
@@ -427,7 +230,6 @@
 
             if (target > 0 && bet > 0) {
                 let chance = (bet / target) * 100;
-                
                 if (chance > 99) chance = 99;
                 if (chance < 1) chance = 1;
 
