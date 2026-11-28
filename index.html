@@ -21,11 +21,11 @@
   
   .input-group { margin-bottom: 15px; text-align: left; }
   .input-group label { font-size: 12px; color: #888; display: block; margin-bottom: 5px; }
-  input {
+  input, select {
     width: 100%; padding: 12px; background: #0a0a0c; border: 1px solid #2a2a35;
     color: #fff; border-radius: 6px; font-size: 15px; outline: none;
   }
-  input:focus { border-color: #e21a3d; }
+  input:focus, select:focus { border-color: #e21a3d; }
   
   .btn {
     width: 100%; padding: 14px; background: #e21a3d; color: #fff; border: none;
@@ -51,12 +51,15 @@
   
   .result-text { font-weight: bold; font-size: 16px; margin-top: 15px; min-height: 20px; }
   .hidden { display: none !important; }
+  #loader { position: fixed; inset: 0; background: #0a0a0c; display: flex; justify-content: center; align-items: center; z-index: 999; font-size: 18px; }
 </style>
 </head>
 <body>
 
+<div id="loader">Подключение к базе данных...</div>
+
 <!-- ЭКРАН 1: ВХОД -->
-<div id="loginScreen" class="box">
+<div id="loginScreen" class="box hidden">
   <div class="title">Вход в <span>BLACK RUSSIA</span></div>
   <div class="input-group">
     <label>Почта (Email)</label>
@@ -101,7 +104,7 @@
 
   <div class="item-display" id="itemDisplay">💎</div>
 
-  <select id="itemSelect" style="width:100%; padding:12px; margin-bottom:15px; background:#0a0a0c; border:1px solid #2a2a35; color:#fff; border-radius:6px; outline:none;">
+  <select id="itemSelect">
     <option value="1">1 000 000 Виртов (Шанс 70%)</option>
     <option value="2">5 000 000 Виртов (Шанс 50%)</option>
     <option value="3">10 000 000 Виртов (Шанс 30%)</option>
@@ -117,15 +120,27 @@
   </div>
 </div>
 
-<script>
-  // Простая база данных в браузере
-  const getUsers = () => JSON.parse(localStorage.getItem('br_users_v3') || '[]');
-  const saveUsers = (u) => localStorage.setItem('br_users_v3', JSON.stringify(u));
+<!-- ПОДКЛЮЧАЕМ FIREBASE -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, collection, query, where, getDocs, addDoc, updateDoc, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  // ТВОИ КЛЮЧИ
+  const firebaseConfig = {
+    apiKey: "AIzaSyDCuBch8t_19btZirHTUCDTLXo14Z3Ptnk",
+    authDomain: "black-russia-upgrader-8120e.firebaseapp.com",
+    projectId: "black-russia-upgrader-8120e",
+    storageBucket: "black-russia-upgrader-8120e.firebasestorage.app",
+    messagingSenderId: "400668354545",
+    appId: "1:400668354545:web:c9e914705811a15ed10650"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
 
   let currentUser = null;
   let balance = 0;
 
-  // Настройки предметов
   const ITEMS = {
     1: {cost: 1000000, chance: 70, icon: '💵'},
     2: {cost: 5000000, chance: 50, icon: '🪙'},
@@ -133,44 +148,59 @@
     4: {cost: 50000000, chance: 10, icon: '💎'}
   };
 
-  // Смена экранов
-  function toggleAuth(screen) {
+  window.toggleAuth = (screen) => {
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('regScreen').classList.add('hidden');
     document.getElementById('gameScreen').classList.add('hidden');
     document.getElementById(screen === 'reg' ? 'regScreen' : 'loginScreen').classList.remove('hidden');
-  }
+  };
 
-  // Регистрация
-  function doRegister() {
-    const nick = document.getElementById('regNick').value;
-    const email = document.getElementById('regEmail').value;
+  // РЕГИСТРАЦИЯ
+  window.doRegister = async () => {
+    const nick = document.getElementById('regNick').value.trim();
+    const email = document.getElementById('regEmail').value.trim().toLowerCase();
     const pass = document.getElementById('regPass').value;
 
     if(!nick || !email || !pass) { alert('Заполните все поля!'); return; }
     
-    let users = getUsers();
-    if(users.find(u => u.email === email)) { alert('Эта почта уже занята!'); return; }
+    // Проверка на занятую почту
+    const q = query(collection(db, "users"), where("email", "==", email));
+    const snapshot = await getDocs(q);
+    if (!snapshot.empty) { alert('Эта почта уже занята!'); return; }
 
-    let lastId = parseInt(localStorage.getItem('br_last_id_v3') || '0') + 1;
-    localStorage.setItem('br_last_id_v3', lastId);
-    let formattedId = 'XX' + String(lastId).padStart(7, '0');
-
-    let newUser = { id: formattedId, nick: nick, email: email, pass: pass, balance: 10000000 };
-    users.push(newUser);
-    saveUsers(users);
-    loginUser(newUser);
-  }
-
-  // Вход
-  function doLogin() {
-    const email = document.getElementById('loginEmail').value;
-    const pass = document.getElementById('loginPass').value;
-    const user = getUsers().find(u => u.email === email && u.pass === pass);
+    // Получаем последний ID
+    const counterRef = doc(db, "system", "counter");
+    const counterSnap = await getDoc(counterRef);
+    let lastId = counterSnap.exists() ? counterSnap.data().lastId : 0;
     
-    if(!user) { alert('Неверная почта или пароль!'); return; }
-    loginUser(user);
-  }
+    if (lastId >= 5000000) { alert('Лимит регистраций 5 000 000!'); return; }
+    lastId++;
+    await setDoc(counterRef, { lastId: lastId });
+    
+    const formattedId = 'XX' + String(lastId).padStart(7, '0');
+
+    // Создаем пользователя в базе
+    const newUser = { id: formattedId, nick, email, pass, balance: 10000000 };
+    const docRef = await addDoc(collection(db, "users"), newUser);
+    newUser.docId = docRef.id;
+
+    loginUser(newUser);
+  };
+
+  // ВХОД
+  window.doLogin = async () => {
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('loginPass').value;
+
+    const q = query(collection(db, "users"), where("email", "==", email), where("pass", "==", pass));
+    const snapshot = await getDocs(q);
+    
+    if (snapshot.empty) { alert('Неверная почта или пароль!'); return; }
+    
+    const userData = snapshot.docs[0].data();
+    userData.docId = snapshot.docs[0].id;
+    loginUser(userData);
+  };
 
   function loginUser(user) {
     currentUser = user;
@@ -181,12 +211,11 @@
     updateUI();
   }
 
-  function doLogout() {
+  window.doLogout = () => {
     currentUser = null;
     toggleAuth('login');
-  }
+  };
 
-  // Обновление интерфейса
   function updateUI() {
     document.getElementById('balance').textContent = balance.toLocaleString('ru-RU') + ' ₽';
     const cost = ITEMS[document.getElementById('itemSelect').value].cost;
@@ -199,17 +228,17 @@
       btn.disabled = false;
       btn.textContent = 'Апгрейд';
     }
+  }
 
-    if (currentUser) {
-      currentUser.balance = balance;
-      let users = getUsers();
-      let idx = users.findIndex(u => u.email === currentUser.email);
-      if(idx !== -1) { users[idx].balance = balance; saveUsers(users); }
+  async function saveBalance() {
+    if(currentUser) {
+      const userRef = doc(db, "users", currentUser.docId);
+      await updateDoc(userRef, { balance: balance });
     }
   }
 
-  // Сама игра
-  function doUpgrade() {
+  // АПГРЕЙД
+  window.doUpgrade = () => {
     const key = document.getElementById('itemSelect').value;
     const item = ITEMS[key];
     const btn = document.getElementById('btnUpgrade');
@@ -224,7 +253,7 @@
     res.textContent = '';
     iconDisplay.style.opacity = '0.5';
 
-    setTimeout(() => {
+    setTimeout(async () => {
       let success = Math.random() * 100 < item.chance;
       
       if (success) {
@@ -241,25 +270,29 @@
       
       iconDisplay.style.opacity = '1';
       updateUI();
+      await saveBalance();
     }, 1000);
   }
 
-  // Пополнение
-  function doDeposit() {
-    let amount = prompt('Введите сумму для пополнения (в рублях):');
+  // ПОПОЛНЕНИЕ
+  window.doDeposit = async () => {
+    let amount = prompt('Введите сумму для пополнения:');
     if (amount && !isNaN(amount) && Number(amount) > 0) {
       balance += Number(amount);
       updateUI();
+      await saveBalance();
     }
-  }
+  };
 
-  // Меняем иконку при выборе предмета
   document.getElementById('itemSelect').addEventListener('change', (e) => {
     document.getElementById('itemDisplay').textContent = ITEMS[e.target.value].icon;
     document.getElementById('resultText').textContent = '';
     updateUI();
   });
 
+  // СКРЫВАЕМ ЗАГРУЗКУ
+  document.getElementById('loader').style.display = 'none';
+  toggleAuth('login');
 </script>
 </body>
 </html>
